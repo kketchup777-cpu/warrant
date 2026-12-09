@@ -94,4 +94,4 @@ issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED")
 
 ## Connecting an external MCP client
 
-Warrant's MCP server is the Forge `rovo:mcp` module named **Warrant** (key `warrant-mcp`). Connect your client to the Atlassian MCP endpoint for your site, authenticate as a Jira user, and the four tools above appear with the keys shown. Every call runs with that user's Jira permissions; evidence they cannot see is reported as not visible and counted as unsupported.
+Warrant's MCP server is the Forge `rovo:mcp` module named **Warrant** (key `warrant-mcp`). A Jira site admin must first enable Warrant for external clients under Connected Apps before connecting a client to the Atlassian MCP endpoint for your site. Once enabled and authenticated as a Jira user, the four tools above appear with the keys shown; every call runs with that user's Jira permissions, and evidence they cannot see is reported as not visible and counted as unsupported. Live tool calls have been verified through Atlassian Rovo (which invokes the same four Forge functions); an external third-party MCP client session has not yet been tested live.

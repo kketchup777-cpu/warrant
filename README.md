@@ -35,8 +35,7 @@ Also captured: [Safety Case Assessor in Rovo Chat diagnosing G4 as defeated by `
 
 ## Demo video
 
-<!-- YOUTUBE_URL_TBD -->
-Coming soon: a 3-minute walkthrough on the live Production install.
+**[Watch the 2:54 Production walkthrough on YouTube](https://youtu.be/EvzYusfCudU)** — live GSN map, reopened `WRNT-5` weakest-link path, native JQL, STALE review baseline, `WRNT-11` defeater slash while 9/9 evidence stay green, and Rovo Safety Case Assessor running `warrant-lint-gsn`.
 
 ## The problem
 
@@ -119,7 +118,7 @@ read:jira-work   write:jira-work   storage:app
 
 ## Status (honest)
 
-Live walkthrough: 2026-12-08 on Production v2. v2.1.0 adds the seed timeout fix below and changes no scope.
+Live walkthrough: 2026-12-08 on Production v2 and re-verified on Production v2.1.0 (which adds the batched seed fix and changes no scope).
 
 | Area | State | Evidence |
 |---|---|---|
@@ -134,7 +133,7 @@ Live walkthrough: 2026-12-08 on Production v2. v2.1.0 adds the seed timeout fix 
 | Live: reopened defeater bug `WRNT-11` slashes G4 while 9/9 evidence stay green | Verified | [map](docs/img/map-defeated.png) |
 | Live Rovo: Safety Case Assessor diagnoses G4 defeated by `WRNT-11` | Verified | [chat](docs/img/rovo-assessor-status.png) |
 | Live Rovo: `warrant-lint-gsn` loop, 4 errors (`GSN-E02/E03/E04/E05`) → 0 | Verified | [chat](docs/img/rovo-lint-loop.png) |
-| Seed under Forge's 25 s limit | Fixed in v2.1.0 | v2 seed took ~26 s live and hit the limit. Offline latency model: 59 sequential call rounds → 14. A live re-time on v2.1.0 is still to do |
+| Seed under Forge's 25 s limit | Verified live in v2.1.0 | v2 seed took ~26 s live and hit the limit. v2.1.0 batched **Reset sample** (delete 11 issues + re-seed 11 issues, transitions, link, baselines and JQL index) completed in **14.36 s** live on `WRNT` with 0 errors in `forge logs -e production` |
 | External third-party MCP client (Claude Code, Codex) | Not yet live | Needs a site admin to allow the client under Connected Apps. The 4 tools are the same Forge functions Rovo called above; [`skill.md`](skill.md) documents the external loop |
 | Large cases (> 25 elements) | Pan/zoom fallback | Exercised offline with a 40-element case |
 
@@ -156,7 +155,7 @@ The offline demo never leaves 127.0.0.1; its `@forge/bridge` shim lives in `revi
 
 ## AI disclosure
 
-Built with AI coding agents under human direction. Claude Opus 5.5 wrote most of the code, tests, UI and documentation. GPT 6.2 Astra and Gemini 4 took part in the idea panel and the blind review rounds that chose and shaped Warrant. The GSN map layout passed an independent 5-second blind comprehension test by a human reviewer before the build. All sample data is synthetic. The YAML format follows [gsn2x](https://github.com/jonasthewolf/gsn2x) by Jonas Wolf; Warrant's parser is an independent implementation of a subset plus two extensions (`issue`, `independence`).
+Built with AI coding agents under human direction. Claude Opus 5.5 wrote most of the code, tests, UI and documentation. GPT 6.2 Astra and Gemini 4 took part in the idea panel and the blind review rounds that chose and shaped Warrant. The GSN map layout passed an independent 5-second blind comprehension test by a human reviewer before the build. The demo video narration uses Kokoro v1.0 local neural TTS (`am_michael`). All sample data is synthetic. The YAML format follows [gsn2x](https://github.com/jonasthewolf/gsn2x) by Jonas Wolf; Warrant's parser is an independent implementation of a subset plus two extensions (`issue`, `independence`).
 
 ## License
 
