@@ -4,9 +4,39 @@
 
 Codegeist 2026 entry · Apps for Specialized Industries · Best app with Atlassian MCP · Forge, Runs on Atlassian · MIT
 
-![Warrant project page: G1 is UNSUPPORTED because evidence Sn4 (HIL campaign R12) was reopened; the crimson weakest-link path runs Sn4 → S2 → G3 → G1 and the inspector shows the Jira issue, status and review baseline](docs/img/map-reopened-inspector.png)
+## Install on your Jira Cloud site
 
-*Offline demo build at 1200 px (Jira's content width in a 1440 px window), synthetic AEB sample data.*
+**[Install Warrant on Jira Cloud (Production v2.1.0)](https://developer.atlassian.com/console/install/5d964781-3a0d-48cc-86d0-6c1a65a7a802?signature=AYABeK3DbLHhkbLUJgk4MtBiELEAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB6VbRDAd7GBpD9SdYGyqVhwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDObcuhJhn2xdiGupIQIBEIA7Kzy0NxsBg51rWmZt8ZPh0bWWVdeEH3eYpCuUWdPB5sZneXdK9sluKBu06domqPAz8bfeXbidA%2B0tcHYAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGN1Hbf064bHnCmq3iaKJK3AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMpdwTc9BbU%2FtPLGMhAgEQgDuyxuJW%2FitbDKvxizJjpFF1IW6FUiFSWMjeqKKDyjB%2FKSf8BZsfq%2FNUDtsBHoVtk6zMXJtSukcpm6RMmgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAdivRaAr6r0i7RI5qDPypPQAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwNDgndxtT8HaYwKTsCARCAOySXoQE8RN8%2Fb2mF%2FQjkPJg9DJdcKFpxt%2Fx71lOEu7XRnf9%2FQ8AYByRUiOLSYW8JmkeN%2BdNPLX7BfZ0oAgAAAAAMAAAQAAAAAAAAAAAAAAAAAGKKU%2BNDC5OPgvZAjAAcryP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKo6M8%2BfKNaH0Uck6QZU%2BeyGehFK76YNoyH3ry0excQBMBUjjiBMuS1r%2F8D%2F0Cay6ZzYj9t8ukoJbx%2FQU0ANp4zooE%3D&product=jira)**
+
+| | |
+|---|---|
+| App ID | `ari:cloud:ecosystem::app/5d964781-3a0d-48cc-86d0-6c1a65a7a802` |
+| Environment | Production `v2.1.0` |
+| Hosting | Runs on Atlassian eligible (`forge eligibility -e production`) |
+| Scopes | `read:jira-work`, `write:jira-work`, `storage:app`. No `manage:jira-project`, no Jira admin scope |
+| After install | Open any Jira project, choose **Warrant safety case** in the sidebar, click **Seed AEB safety case** |
+
+The link is a Forge sharing link for the Production environment. A Jira site admin approves the three scopes once; seeding the sample then needs only project admin rights on the project you pick.
+
+## Live Production Jira + Rovo
+
+Captured on `one-atlas-vfan.atlassian.net` (project `WRNT`, Jira UI in Korean) during the 2026-12-08 walkthrough. All issue data is the synthetic AEB sample.
+
+| | |
+|---|---|
+| ![Project page: G1 UNSUPPORTED, G4 slashed with a "defeated by WRNT-11" pill while all 9 evidence items stay green](docs/img/map-defeated.png) | ![Project page: Sn4 HIL campaign R12 (WRNT-5) reopened; crimson weakest-link path Sn4 → S2 → G3 → G1](docs/img/map-reopened.png) |
+| **Defeater.** Reopened bug `WRNT-11` defeats G4; 9/9 evidence still green. | **Weakest link.** Reopened `WRNT-5` breaks Sn4 → S2 → G3 → G1. |
+| ![Issue panel on WRNT-5: UNSUPPORTED, "Undermines 3 claims up to G1: Sn4 → S2 → G3 → G1", review baseline table](docs/img/panel-unsupported.png) | ![Issue panel on WRNT-5 after it returned to Done: STALE, changed after its review baseline, with the Mark reviewed baseline button](docs/img/panel-stale.png) |
+| **Issue panel.** `WRNT-5` undermines 3 claims up to G1. | **STALE.** Back to Done after review; **Mark reviewed baseline** clears it. |
+| ![Native Jira search: project = WRNT AND issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED") returns WRNT-5 only](docs/img/jql-attention.png) | ![Rovo Chat with Safety Case Assessor: four GSN lint errors (GSN-E05, E03, E04, E02) explained and a corrected gsn2x YAML proposed](docs/img/rovo-lint-loop.png) |
+| **Native JQL.** The indexed `warrant` property returns exactly `WRNT-5`. | **Rovo lint loop.** `warrant-lint-gsn`: 4 errors, fixed, re-linted to 0. |
+
+Also captured: [Safety Case Assessor in Rovo Chat diagnosing G4 as defeated by `WRNT-11`](docs/img/rovo-assessor-status.png).
+
+## Demo video
+
+<!-- YOUTUBE_URL_TBD -->
+Coming soon: a 3-minute walkthrough on the live Production install.
 
 ## The problem
 
@@ -16,9 +46,9 @@ Warrant makes the argument itself the live object. It reads the evidence from Ji
 
 ## What it does
 
-- **Live GSN map.** Standard GSN shapes: goal rectangles, strategy parallelograms, solution circles, context pills, A/J ovals, and the undeveloped diamond. The map is laid out by a hand-written Reingold–Tilford tidy tree; the 25-element sample fits one 1280×720 frame with no scrolling and no overlap. A plain-English verdict sits on top, e.g. *"G1 is UNSUPPORTED: “AEB is acceptably safe in ODD-2” no longer holds. Evidence Sn4 · HIL campaign R12 (AEB-8) was reopened. It undermines 3 claims up to G1: S2 → G3 → G1."* Click any element to inspect its Jira issue, status, last change, review baseline, defeaters and reviewer independence. Larger imported cases switch to pan and zoom and open on the weakest link; text never shrinks below readable size. Download SVG gives the map with its verdict.
+- **Live GSN map.** Standard GSN shapes: goal rectangles, strategy parallelograms, solution circles, context pills, A/J ovals, and the undeveloped diamond. The map is laid out by a hand-written Reingold–Tilford tidy tree; the 25-element sample fits one 1280×720 frame with no scrolling and no overlap. A plain-English verdict sits on top, e.g. *"G1 is UNSUPPORTED: “AEB is acceptably safe in ODD-2” no longer holds. Evidence Sn4 · HIL campaign R12 (WRNT-5) is In Progress, not Done. It undermines 3 claims up to G1: S2 → G3 → G1."* Click any element to inspect its Jira issue, status, last change, review baseline, defeaters and reviewer independence. Larger imported cases switch to pan and zoom and open on the weakest link; text never shrinks below readable size. Download SVG gives the map with its verdict.
 - **Conservative AND propagation.** A goal or strategy is SUPPORTED only when every supporting element is. Five states, worst first: DEFEATED, UNSUPPORTED, STALE, UNDEVELOPED, SUPPORTED. The **weakest-link path** follows the worst child from the top goal down to the element that causes the failure. It is drawn in crimson, the only colour on the page.
-- **Defeater bugs.** An open issue labelled `defeater` that links to a claim's issue defeats that claim, even when every evidence item under it is green. The map slashes the claim (a crimson diagonal at low opacity behind its still-legible text) and adds a `× defeated by AEB-14` pill. A link rollup would say 9/9 Done; Warrant says G1 is UNSUPPORTED.
+- **Defeater bugs.** An open issue labelled `defeater` that links to a claim's issue defeats that claim, even when every evidence item under it is green. The map slashes the claim (a crimson diagonal at low opacity behind its still-legible text) and adds a `× defeated by WRNT-11` pill. A link rollup would say 9/9 Done; Warrant says G1 is UNSUPPORTED.
 - **STALE evidence.** Each evidence issue has a review baseline. A later change to a tracked field (status, resolution, summary, description, attachments, versions) makes it STALE. Comments, labels and links do not count.
 - **ISO 26262 ASIL D independent confirmation review.** A Solution marked `independence: I3` needs a recorded reviewer who is not the evidence issue's reporter (and, optionally, on an assessor allow-list). A confirmation review signed off by its own author leaves the claim UNSUPPORTED.
 - **Native JQL.** Every bound issue carries the indexed issue property `warrant` (`state`, `topClaim`, `pathDepth`), so this works in Jira's search, filters and dashboards:
@@ -27,8 +57,6 @@ Warrant makes the argument itself the live object. It reads the evidence from Ji
   ```
 - **Issue panel.** On any bound issue: *"Undermines 3 claims up to G1: Sn4 → S2 → G3 → G1"* (or *"Supports …"*), a state lozenge, ASIL D independence, active defeaters, and **Mark reviewed baseline**, which records the current version as reviewed by you and requires Jira's Edit issues permission on that issue.
 - **gsn2x import with a live linter.** Paste [gsn2x](https://github.com/jonasthewolf/gsn2x) YAML; it is linted as you type and can be saved only when it has 0 errors. Rules `GSN-E01` to `GSN-E06` (invalid parent/child relation, non-leaf Solution, context used as evidence, cycle, unanchored or undeveloped element, missing id or text), each with a concrete fix hint.
-
-![Defeated claim: all 9 evidence items green, G4 slashed with a “× defeated by AEB-14” pill](docs/img/map-defeated.png)
 
 ## The agent loop: `rovo:mcp` + `skill.md`
 
@@ -51,9 +79,11 @@ The tools never create, edit, transition or link Jira issues. Reading a case may
 
 **Reset sample** deletes only the issues the seed created (tracked by id in app storage) and their review records, then seeds again. Your own issues are never touched.
 
+Forge stops a synchronous resolver call after 25 seconds. In v2 the seed made its Jira calls one at a time and took about 26 seconds on a live site (the work finished, but the button reported a timeout). v2.1.0 runs independent calls in batches of five (`src/forge/batch.ts`): issue creation, transitions, the link beside the review baselines, and the issue-property index. Each issue key is bound to its GSN element from that call's own response, so the bindings do not depend on which call Jira answers first; because creates run in parallel, the key numbers inside one batch may come out in a different order than the element list. The seed's success message and the map always name the real keys.
+
 ## Two-minute walkthrough
 
-1. Open **Warrant safety case** in a Jira project's sidebar and click **Seed AEB safety case**. Note the issue keys it lists (Sn4 is the HIL campaign; D1 is the closed defeater bug).
+1. Open **Warrant safety case** in a Jira project's sidebar and click **Seed AEB safety case**. Note the two keys the success message names: the Sn4 HIL campaign to reopen and the closed D1 defeater bug (`WRNT-5` and `WRNT-11` on our site).
 2. Open the Sn4 issue in Jira and move it back to **In Progress** (or Reopened). Refresh Warrant: G1 is UNSUPPORTED, the crimson path runs Sn4 → S2 → G3 → G1, and the Sn4 issue panel reads *"Undermines 3 claims up to G1"*.
 3. Click **Open in search** (or paste the JQL): Sn4's issue is listed. Move it to **Done** again: it is now **STALE**, because it changed after review. Open its Warrant issue panel and click **Mark reviewed baseline** (needs Edit issues permission): back to supported, and the JQL is empty.
 4. Reopen the D1 bug (labelled `defeater`). G4 is slashed with a *× defeated by …* pill naming that bug, while all 9 evidence items stay green.
@@ -89,15 +119,23 @@ read:jira-work   write:jira-work   storage:app
 
 ## Status (honest)
 
+Live walkthrough: 2026-12-08 on Production v2. v2.1.0 adds the seed timeout fix below and changes no scope.
+
 | Area | State | Evidence |
 |---|---|---|
-| Pure engine: parser, linter, propagation, defeaters, STALE, ASIL D, layout, SVG | Done | 132 tests pass on Node 22 and Node 26 |
+| Pure engine: parser, linter, propagation, defeaters, STALE, ASIL D, layout, SVG | Done | 140 tests pass on Node 22 and Node 26 |
 | Forge backend over a permission-aware fake Jira | Done | 7-step judge story script, permission tests |
-| UI: project page + issue panel | Done offline | Rendered and exercised in a browser against the offline demo |
-| `forge lint` | 0 errors, 0 warnings | `./eval.sh` |
-| Production deploy, Runs on Atlassian eligibility, installs | Done | `forge eligibility -e production`, `forge install list` |
-| Live Jira check of the walkthrough (real JQL index, triggers, issue panel) | **Next** | Not yet verified on a live site |
-| Live Rovo Chat and external MCP client calls | **Next** | Not yet verified live |
+| Production `v2.1.0`: deployed, installed on both test sites, Runs on Atlassian | Done | `forge deploy -e production`, `forge install list` (Up-to-date), `forge eligibility -e production` |
+| `forge lint` | 0 errors, 0 warnings | `./eval.sh` (11/11) |
+| Live: 1-click AEB seed on `WRNT` | Verified | `one-atlas-vfan.atlassian.net`; map reads G1 UNDEVELOPED (G5), 9/9 evidence |
+| Live: reopened `WRNT-5` (Sn4): crimson path Sn4 → S2 → G3 → G1, issue panel "Undermines 3 claims up to G1" | Verified | [map](docs/img/map-reopened.png), [panel](docs/img/panel-unsupported.png) |
+| Live: native JQL `issue.property[warrant].state in (…)` | Verified | Returned `["WRNT-5"]` ([search](docs/img/jql-attention.png)) |
+| Live: `WRNT-5` back to Done → STALE → **Mark reviewed baseline** | Verified | Same JQL returned `[]` afterwards ([panel](docs/img/panel-stale.png)) |
+| Live: reopened defeater bug `WRNT-11` slashes G4 while 9/9 evidence stay green | Verified | [map](docs/img/map-defeated.png) |
+| Live Rovo: Safety Case Assessor diagnoses G4 defeated by `WRNT-11` | Verified | [chat](docs/img/rovo-assessor-status.png) |
+| Live Rovo: `warrant-lint-gsn` loop, 4 errors (`GSN-E02/E03/E04/E05`) → 0 | Verified | [chat](docs/img/rovo-lint-loop.png) |
+| Seed under Forge's 25 s limit | Fixed in v2.1.0 | v2 seed took ~26 s live and hit the limit. Offline latency model: 59 sequential call rounds → 14. A live re-time on v2.1.0 is still to do |
+| External third-party MCP client (Claude Code, Codex) | Not yet live | Needs a site admin to allow the client under Connected Apps. The 4 tools are the same Forge functions Rovo called above; [`skill.md`](skill.md) documents the external loop |
 | Large cases (> 25 elements) | Pan/zoom fallback | Exercised offline with a 40-element case |
 
 Warrant reports the state of the evidence behind each claim. It is not a safety verdict, does not certify anything, and does not replace an independent assessor.

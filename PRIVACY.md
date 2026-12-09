@@ -1,5 +1,7 @@
 # Warrant privacy and data handling
 
+Applies to Warrant Production `v2.1.0` (Forge App ID `ari:cloud:ecosystem::app/5d964781-3a0d-48cc-86d0-6c1a65a7a802`), the version installed through the sharing link in the [README](README.md). Last updated 2026-12-09. v2.1.0 changed how fast the sample is seeded, not what it reads, writes or stores; the scopes are the same three as v2.
+
 Warrant is a Forge app that runs entirely on Atlassian's infrastructure (it is eligible for **Runs on Atlassian**). It has no backend of its own, makes no outbound network calls, and sends nothing to the developer or to any third party.
 
 ## Zero external egress

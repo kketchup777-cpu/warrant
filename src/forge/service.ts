@@ -15,6 +15,7 @@ import { lintGsn, type LintReport } from '../core/lint';
 import { renderCase } from '../core/render';
 import { explainNode, rolesForIssue, type IssueRole, type NodeExplanation } from '../core/roles';
 import type { CaseResult, EvalConfig, EvidenceIssue, GsnDoc, IndependenceStatus, NodeState, WarrantProperty } from '../core/types';
+import { inBatches, JIRA_CONCURRENCY } from './batch';
 import type { JiraGateway } from './jira';
 import type { StoredCase, WarrantStore } from './store';
 
@@ -134,7 +135,7 @@ export class WarrantService {
     const current: Record<string, WarrantProperty> = {};
     let written = 0;
     let unchanged = 0;
-    let removed = 0;
+    const toWrite: Array<[string, WarrantProperty]> = [];
     for (const [key, value] of Object.entries(desired)) {
       if (b.missing.includes(key)) continue;
       if (!opts.force && sameProp(previous[key], value)) {
@@ -142,17 +143,20 @@ export class WarrantService {
         unchanged += 1;
         continue;
       }
-      const r = await this.deps.appJira.setIssueProperty(key, PROPERTY_KEY, value);
-      if (r.status === 'ok') {
-        current[key] = value;
-        written += 1;
-      }
+      toWrite.push([key, value]);
     }
-    for (const key of new Set([...Object.keys(previous), ...(opts.previousKeys ?? [])])) {
-      if (desired[key]) continue;
-      const r = await this.deps.appJira.deleteIssueProperty(key, PROPERTY_KEY);
-      if (r.status === 'ok') removed += 1;
-    }
+    const toRemove = [...new Set([...Object.keys(previous), ...(opts.previousKeys ?? [])])].filter((key) => !desired[key]);
+    // Property writes are independent per issue: a few at a time, results bound by issue key.
+    const [writes, removals] = await Promise.all([
+      inBatches(toWrite, JIRA_CONCURRENCY, ([key, value]) => this.deps.appJira.setIssueProperty(key, PROPERTY_KEY, value)),
+      inBatches(toRemove, JIRA_CONCURRENCY, (key) => this.deps.appJira.deleteIssueProperty(key, PROPERTY_KEY)),
+    ]);
+    writes.forEach((r, i) => {
+      if (r.status !== 'ok') return;
+      current[toWrite[i][0]] = toWrite[i][1];
+      written += 1;
+    });
+    const removed = removals.filter((r) => r.status === 'ok').length;
     await this.deps.store.putProps(stored.projectKey, current);
     return { written, removed, unchanged };
   }
