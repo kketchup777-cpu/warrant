@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Warrant">
+  <title>Warrant</title>
+  <rect x="5" y="2.5" width="14" height="7" fill="#ffffff" stroke="#18212f" stroke-width="1.6"/>
+  <line x1="12" y1="9.5" x2="12" y2="14" stroke="#c42a2f" stroke-width="1.8"/>
+  <circle cx="12" cy="18" r="4" fill="#ffffff" stroke="#c42a2f" stroke-width="1.8"/>
+</svg>

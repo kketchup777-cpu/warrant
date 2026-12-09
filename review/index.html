@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Warrant offline review console</title>
+  <meta name="description" content="Offline review console for Warrant: simulated Jira edits against the real Warrant handlers, with the project page and issue panel side by side." />
+  <link rel="stylesheet" href="warrant.css" />
+  <link rel="stylesheet" href="console.css" />
+</head>
+<body class="console">
+  <header class="console-head">
+    <h1>Warrant offline review console</h1>
+    <p>Stands in for Jira: the buttons edit an in-memory Jira and fire Jira-shaped events into the real Warrant handlers. Not part of the app.</p>
+  </header>
+  <div class="console-wrap">
+    <section class="console-controls" aria-label="Simulated Jira">
+      <label>Viewer <select id="viewer"></select></label>
+      <label>Project page width <select id="width"><option value="1440">1440 px viewport (≈1200 px Jira content)</option><option value="1280">1280 px</option><option value="1024">1024 px</option></select></label>
+      <label>Issue panel for <select id="issue"></select></label>
+      <h2>Edit Jira</h2>
+      <div id="edits"></div>
+      <div class="edit-row"><button id="drop" type="button" class="btn small">Drop the next event</button><button id="reset" type="button" class="btn small">Reset world</button></div>
+      <h2>JQL: issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED")</h2>
+      <p id="jql" class="mono"></p>
+      <h2>What happened</h2>
+      <ol id="log" reversed></ol>
+    </section>
+    <section class="console-frames">
+      <iframe id="map-frame" title="Warrant project page"></iframe>
+      <iframe id="panel-frame" title="Warrant issue panel"></iframe>
+    </section>
+  </div>
+  <script type="module" src="console.js"></script>
+</body>
+</html>

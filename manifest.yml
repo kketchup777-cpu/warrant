@@ -1,0 +1,187 @@
+app:
+  id: ari:cloud:ecosystem::app/5d964781-3a0d-48cc-86d0-6c1a65a7a802
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: warrant
+    description: Live GSN safety case on Jira evidence, plus a deterministic gsn2x
+      linter for agents.
+    keywords:
+      - gsn
+      - safety-case
+      - mcp
+      - iso26262
+
+modules:
+  jira:projectPage:
+    - key: warrant-map
+      resource: map
+      resolver:
+        function: resolver
+      title: Warrant safety case
+
+  jira:issuePanel:
+    - key: warrant-panel
+      resource: panel
+      resolver:
+        function: resolver
+      title: Warrant
+      icon: resource:panel;icon.svg
+
+  # Indexed for native JQL: issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED")
+  jira:entityProperty:
+    - key: warrant-index
+      entityType: issue
+      propertyKey: warrant
+      values:
+        - path: state
+          type: string
+        - path: topClaim
+          type: string
+        - path: pathDepth
+          type: number
+
+  # Recompute-on-read is the source of truth. Triggers and the hourly sweep only keep the
+  # indexed property fresh between reads. ignoreSelf: the app's own writes never re-trigger it.
+  trigger:
+    - key: warrant-issue-updated
+      function: issue-updated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+    - key: warrant-link-changed
+      function: link-changed
+      events:
+        - avi:jira:created:issuelink
+        - avi:jira:deleted:issuelink
+      filter:
+        ignoreSelf: true
+
+  scheduledTrigger:
+    - key: warrant-sweep
+      function: sweep
+      interval: hour
+
+  rovo:agent:
+    - key: safety-case-assessor
+      name: Safety Case Assessor
+      description: Explains a live GSN safety case on Jira evidence, traces weakest
+        links and defeaters, and lints gsn2x drafts. Read-only towards Jira
+        issues.
+      prompt: resource:prompts;safety-case-assessor.txt
+      conversationStarters:
+        - Is the top claim of this safety case still supported?
+        - Which claims does this evidence issue support or undermine?
+        - Lint this gsn2x draft and tell me how to fix it
+      actions:
+        - warrant-case-status
+        - warrant-claim-paths
+        - warrant-explain-node
+        - warrant-lint-gsn
+
+  rovo:mcp:
+    - key: warrant-mcp
+      name: Warrant
+      tools:
+        - warrant-case-status
+        - warrant-claim-paths
+        - warrant-explain-node
+        - warrant-lint-gsn
+
+  action:
+    - key: warrant-case-status
+      name: Safety case status
+      function: act-case-status
+      actionVerb: GET
+      description: Read-only. Evaluates a project's GSN safety case against live Jira
+        evidence and returns the top claim's state, the weakest-link path, open
+        defeaters and a plain-English verdict. Never edits Jira issues; may
+        refresh Warrant's own status property.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project that holds the safety case, for example AEB. Defaults
+            to the project in context, or the only case you can see.
+    - key: warrant-claim-paths
+      name: Claim paths for an issue
+      function: act-claim-paths
+      actionVerb: GET
+      description: Read-only. Lists every GSN element bound to a Jira issue, or
+        defeated by it, with the claim path up to the top goal and each
+        element's current state.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: Evidence, claim or defeater issue, for example AEB-14.
+    - key: warrant-explain-node
+      name: Explain a GSN element
+      function: act-explain-node
+      actionVerb: GET
+      description: Read-only. Explains why one GSN element (goal, strategy or
+        solution) is supported, stale, unsupported, undeveloped or defeated,
+        including its Jira issue, review baseline, defeaters and ASIL D reviewer
+        independence.
+      inputs:
+        nodeId:
+          title: GSN element id
+          type: string
+          required: true
+          description: Element id from the gsn2x YAML, for example G3 or Sn4.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project that holds the safety case. Defaults as for case status.
+    - key: warrant-lint-gsn
+      name: Lint a gsn2x argument
+      function: act-lint-gsn
+      actionVerb: GET
+      description: Read-only, deterministic, no model calls, no Jira access. Checks
+        gsn2x YAML for GSN well-formedness and returns violations with rule ids
+        GSN-E01 to GSN-E06 and a fix hint for each.
+      inputs:
+        yaml:
+          title: gsn2x YAML
+          type: string
+          required: true
+          description: The complete gsn2x YAML document to check.
+
+  # Handler paths are relative to src/. Function keys stay within 23 characters.
+  function:
+    - key: resolver
+      handler: forge/resolvers.handler
+    - key: issue-updated
+      handler: forge/events.issueUpdated
+    - key: link-changed
+      handler: forge/events.linkChanged
+    - key: sweep
+      handler: forge/events.sweep
+    - key: act-case-status
+      handler: forge/actions.caseStatus
+    - key: act-claim-paths
+      handler: forge/actions.claimPaths
+    - key: act-explain-node
+      handler: forge/actions.explainNodeAction
+    - key: act-lint-gsn
+      handler: forge/actions.lintGsnAction
+
+resources:
+  - key: map
+    path: build/map
+  - key: panel
+    path: build/panel
+  - key: prompts
+    path: prompts
+
+# Three classic scopes. No manage:jira-project: the sample seed creates only issues, labels and
+# one link (no versions, components or project settings). See PRIVACY.md for the endpoint list.
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app

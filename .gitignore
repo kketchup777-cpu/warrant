@@ -1,0 +1,8 @@
+node_modules/
+build/
+demo/
+.pipi/
+*.log
+.forge*
+.tsc-out/
+qa/tmp/
