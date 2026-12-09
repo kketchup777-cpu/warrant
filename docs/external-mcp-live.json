@@ -1,0 +1,188 @@
+{
+  "captured_at": "2026-12-09T15:21:11Z",
+  "endpoint": "https://mcp.atlassian.com/forge/5d964781-3a0d-48cc-86d0-6c1a65a7a802",
+  "site": "one-atlas-vfan.atlassian.net",
+  "tools": [
+    "warrant-case-status",
+    "warrant-claim-paths",
+    "warrant-explain-node",
+    "warrant-lint-gsn"
+  ],
+  "warrant-case-status": {
+    "ok": true,
+    "projectKey": "WRNT",
+    "title": "AEB safety case \u00b7 ODD-2",
+    "topClaim": {
+      "id": "G1",
+      "text": "AEB is acceptably safe in ODD-2",
+      "state": "UNSUPPORTED"
+    },
+    "headline": "G1 is UNSUPPORTED: claim G4 is defeated by an open bug",
+    "detail": "WRNT-22 \u201cPhantom braking under overpass shadows\u201d (label: defeater) defeats G4 \u201cH3 unintended braking is prevented\u201d, even though all 9 evidence items are green. Weakest link: G4 \u2192 G1.",
+    "weakestLink": [
+      "G1",
+      "G4"
+    ],
+    "cause": "G4",
+    "evidence": {
+      "supported": 9,
+      "total": 9
+    },
+    "openDefeaters": [
+      "WRNT-22"
+    ],
+    "undeveloped": [
+      "G5"
+    ],
+    "needsAttention": [
+      {
+        "node": "G4",
+        "type": "Goal",
+        "issue": "WRNT-12",
+        "state": "DEFEATED",
+        "reason": "open defeater WRNT-22 challenges G4"
+      }
+    ],
+    "notVisibleToYou": [],
+    "jql": "issue.property[warrant].state in (\"UNSUPPORTED\", \"STALE\", \"DEFEATED\")",
+    "note": "Evidence-state overlay from live Jira data under conservative AND propagation. It is not a safety verdict and does not replace an independent assessor."
+  },
+  "warrant-explain-node": {
+    "ok": true,
+    "projectKey": "WRNT",
+    "node": "G4",
+    "type": "Goal",
+    "text": "H3 unintended braking is prevented",
+    "state": "DEFEATED",
+    "reason": "open defeater WRNT-22 challenges G4",
+    "issue": {
+      "key": "WRNT-12",
+      "found": true,
+      "summary": "Claim H3: unintended braking is prevented",
+      "status": "To Do",
+      "statusCategory": "new",
+      "lastTrackedChange": "2026-12-09T01:50:01.669Z",
+      "baseline": "2026-12-09T01:50:05.360Z"
+    },
+    "defeatedBy": [
+      {
+        "key": "WRNT-22",
+        "summary": "Phantom braking under overpass shadows",
+        "status": "In Progress"
+      }
+    ],
+    "supportedBy": [
+      {
+        "node": "S3",
+        "state": "SUPPORTED"
+      }
+    ],
+    "inContextOf": [
+      {
+        "node": "C3",
+        "text": "False-positive budget: under 1 per million km"
+      }
+    ],
+    "path": [
+      "G4",
+      "G1"
+    ],
+    "onWeakestLink": true,
+    "undeveloped": false,
+    "note": "Evidence-state overlay from live Jira data under conservative AND propagation. It is not a safety verdict and does not replace an independent assessor."
+  },
+  "warrant-claim-paths": {
+    "ok": true,
+    "issueKey": "WRNT-15",
+    "summary": "HIL campaign R12",
+    "status": "Done",
+    "isDefeater": false,
+    "roles": [
+      {
+        "projectKey": "WRNT",
+        "kind": "bound",
+        "node": "Sn4",
+        "nodeType": "Solution",
+        "nodeText": "HIL campaign R12",
+        "state": "SUPPORTED",
+        "sentence": "Supports 3 claims up to G1: Sn4 \u2192 S2 \u2192 G3 \u2192 G1",
+        "path": [
+          "Sn4",
+          "S2",
+          "G3",
+          "G1"
+        ],
+        "reason": "WRNT-15 is Done and unchanged since review",
+        "defeatedBy": []
+      }
+    ],
+    "cases": [
+      {
+        "projectKey": "WRNT",
+        "title": "AEB safety case \u00b7 ODD-2",
+        "root": "G1",
+        "rootState": "UNSUPPORTED",
+        "headline": "G1 is UNSUPPORTED: claim G4 is defeated by an open bug",
+        "detail": "WRNT-22 \u201cPhantom braking under overpass shadows\u201d (label: defeater) defeats G4 \u201cH3 unintended braking is prevented\u201d, even though all 9 evidence items are green. Weakest link: G4 \u2192 G1."
+      }
+    ],
+    "note": "Evidence-state overlay from live Jira data under conservative AND propagation. It is not a safety verdict and does not replace an independent assessor."
+  },
+  "warrant-lint-gsn-broken": {
+    "ok": false,
+    "errors": 4,
+    "warnings": 1,
+    "elements": 3,
+    "violations": [
+      {
+        "rule": "GSN-E05",
+        "severity": "error",
+        "message": "No top-level Goal: every element is referenced by another",
+        "hint": "Break the cycle so one Goal (usually G1) is referenced by nobody."
+      },
+      {
+        "rule": "GSN-E03",
+        "severity": "error",
+        "node": "G1",
+        "line": 1,
+        "message": "Context C1 is used as evidence for G1",
+        "hint": "Move C1 from supportedBy to inContextOf of G1."
+      },
+      {
+        "rule": "GSN-E04",
+        "severity": "error",
+        "node": "G1",
+        "line": 1,
+        "message": "supportedBy cycle: G1 \u2192 Sn1 \u2192 G1",
+        "hint": "Remove G1 from supportedBy of Sn1; an argument cannot support itself."
+      },
+      {
+        "rule": "GSN-E02",
+        "severity": "error",
+        "node": "Sn1",
+        "line": 6,
+        "message": "Solution Sn1 must be a leaf but is supported by G1",
+        "hint": "Delete supportedBy from Sn1; if G1 argues something, attach it to a Goal or Strategy instead."
+      },
+      {
+        "rule": "GSN-W01",
+        "severity": "warning",
+        "node": "Sn1",
+        "line": 6,
+        "message": "Solution Sn1 is not bound to a Jira issue",
+        "hint": "Add \"  issue: <KEY-123>\" under Sn1 so Warrant can read the evidence status."
+      }
+    ],
+    "summary": "4 error(s): GSN-E05, GSN-E03, GSN-E04, GSN-E02.",
+    "nextStep": "Apply each violation's hint, then call warrant-lint-gsn again with the complete document until errors is 0."
+  },
+  "warrant-lint-gsn-fixed": {
+    "ok": true,
+    "errors": 0,
+    "warnings": 0,
+    "elements": 3,
+    "violations": [],
+    "summary": "Well-formed: 3 elements, 0 errors, 0 warning(s).",
+    "nextStep": "The draft is well-formed. A project administrator can paste it into the Import gsn2x YAML panel on the Warrant project page."
+  }
+}
