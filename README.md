@@ -18,20 +18,20 @@ Codegeist 2026 entry · Apps for Specialized Industries · Best app with Atlassi
 
 The link is a Forge sharing link for the Production environment. A Jira site admin approves the three scopes once; seeding the sample then needs only project admin rights on the project you pick.
 
-## Live Production Jira + Rovo
+## Live Production Jira + External MCP + Rovo
 
-Captured on `one-atlas-vfan.atlassian.net` (project `WRNT`, Jira UI in Korean) during the 2026-12-08 walkthrough. All issue data is the synthetic AEB sample.
+Captured on `one-atlas-vfan.atlassian.net` (project `WRNT`, English Jira UI, Production `v2.1.0`) on 2026-12-09. All issue data is the synthetic AEB sample (`WRNT-12`–`WRNT-22`).
 
 | | |
 |---|---|
-| ![Project page: G1 UNSUPPORTED, G4 slashed with a "defeated by WRNT-11" pill while all 9 evidence items stay green](docs/img/map-defeated.png) | ![Project page: Sn4 HIL campaign R12 (WRNT-5) reopened; crimson weakest-link path Sn4 → S2 → G3 → G1](docs/img/map-reopened.png) |
-| **Defeater.** Reopened bug `WRNT-11` defeats G4; 9/9 evidence still green. | **Weakest link.** Reopened `WRNT-5` breaks Sn4 → S2 → G3 → G1. |
-| ![Issue panel on WRNT-5: UNSUPPORTED, "Undermines 3 claims up to G1: Sn4 → S2 → G3 → G1", review baseline table](docs/img/panel-unsupported.png) | ![Issue panel on WRNT-5 after it returned to Done: STALE, changed after its review baseline, with the Mark reviewed baseline button](docs/img/panel-stale.png) |
-| **Issue panel.** `WRNT-5` undermines 3 claims up to G1. | **STALE.** Back to Done after review; **Mark reviewed baseline** clears it. |
-| ![Native Jira search: project = WRNT AND issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED") returns WRNT-5 only](docs/img/jql-attention.png) | ![Rovo Chat with Safety Case Assessor: four GSN lint errors (GSN-E05, E03, E04, E02) explained and a corrected gsn2x YAML proposed](docs/img/rovo-lint-loop.png) |
-| **Native JQL.** The indexed `warrant` property returns exactly `WRNT-5`. | **Rovo lint loop.** `warrant-lint-gsn`: 4 errors, fixed, re-linted to 0. |
+| ![Project page: G1 UNSUPPORTED, G4 slashed with a "defeated by WRNT-22" pill while all 9 evidence items stay green](docs/img/map-defeated.png) | ![Project page: Sn4 HIL campaign R12 (WRNT-15) reopened; crimson weakest-link path Sn4 → S2 → G3 → G1](docs/img/map-reopened.png) |
+| **Defeater.** Reopened bug `WRNT-22` defeats G4; 9/9 evidence still green. | **Weakest link.** Reopened `WRNT-15` breaks Sn4 → S2 → G3 → G1. |
+| ![Issue panel on WRNT-15: UNSUPPORTED, "Undermines 3 claims up to G1: Sn4 → S2 → G3 → G1", review baseline table](docs/img/panel-unsupported.png) | ![Issue panel on WRNT-15 after it returned to Done: STALE, changed after its review baseline, with the Mark reviewed baseline button](docs/img/panel-stale.png) |
+| **Issue panel.** `WRNT-15` undermines 3 claims up to G1. | **STALE.** Back to Done after review; **Mark reviewed baseline** clears it. |
+| ![Native Jira search: project = WRNT AND issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED") returns WRNT-15 only](docs/img/jql-attention.png) | ![Live external MCP session over https://mcp.atlassian.com/forge/5d964781-3a0d-48cc-86d0-6c1a65a7a802: 4 tools listed and invoked live, warrant-lint-gsn 4 errors to 0](docs/img/mcp-external-live.png) |
+| **Native JQL.** The indexed `warrant` property returns exactly `WRNT-15`. | **Live external MCP.** OAuth 2.1 call to `mcp.atlassian.com/forge/<appId>`: 4 tools live, `warrant-lint-gsn` 4 → 0 errors. |
 
-Also captured: [Safety Case Assessor in Rovo Chat diagnosing G4 as defeated by `WRNT-11`](docs/img/rovo-assessor-status.png).
+Also captured: [Rovo Safety Case Assessor running `warrant-lint-gsn` (4 errors → 0)](docs/img/rovo-lint-loop.png) and [Safety Case Assessor diagnosing G4 as defeated](docs/img/rovo-assessor-status.png).
 
 ## Demo video
 
@@ -127,14 +127,13 @@ Live walkthrough: 2026-12-08 on Production v2 and re-verified on Production v2.1
 | Production `v2.1.0`: deployed, installed on both test sites, Runs on Atlassian | Done | `forge deploy -e production`, `forge install list` (Up-to-date), `forge eligibility -e production` |
 | `forge lint` | 0 errors, 0 warnings | `./eval.sh` (11/11) |
 | Live: 1-click AEB seed on `WRNT` | Verified | `one-atlas-vfan.atlassian.net`; map reads G1 UNDEVELOPED (G5), 9/9 evidence |
-| Live: reopened `WRNT-5` (Sn4): crimson path Sn4 → S2 → G3 → G1, issue panel "Undermines 3 claims up to G1" | Verified | [map](docs/img/map-reopened.png), [panel](docs/img/panel-unsupported.png) |
-| Live: native JQL `issue.property[warrant].state in (…)` | Verified | Returned `["WRNT-5"]` ([search](docs/img/jql-attention.png)) |
-| Live: `WRNT-5` back to Done → STALE → **Mark reviewed baseline** | Verified | Same JQL returned `[]` afterwards ([panel](docs/img/panel-stale.png)) |
-| Live: reopened defeater bug `WRNT-11` slashes G4 while 9/9 evidence stay green | Verified | [map](docs/img/map-defeated.png) |
-| Live Rovo: Safety Case Assessor diagnoses G4 defeated by `WRNT-11` | Verified | [chat](docs/img/rovo-assessor-status.png) |
-| Live Rovo: `warrant-lint-gsn` loop, 4 errors (`GSN-E02/E03/E04/E05`) → 0 | Verified | [chat](docs/img/rovo-lint-loop.png) |
+| Live: reopened `WRNT-15` (Sn4): crimson path Sn4 → S2 → G3 → G1, issue panel "Undermines 3 claims up to G1" | Verified | [map](docs/img/map-reopened.png), [panel](docs/img/panel-unsupported.png) |
+| Live: native JQL `issue.property[warrant].state in (…)` | Verified | Returned `["WRNT-15"]` ([search](docs/img/jql-attention.png)) |
+| Live: `WRNT-15` back to Done → STALE → **Mark reviewed baseline** | Verified | Same JQL returned `[]` afterwards ([panel](docs/img/panel-stale.png)) |
+| Live: reopened defeater bug `WRNT-22` slashes G4 while 9/9 evidence stay green | Verified | [map](docs/img/map-defeated.png) |
+| Live external MCP (`https://mcp.atlassian.com/forge/5d964781-3a0d-48cc-86d0-6c1a65a7a802`) | Verified live (2026-12-09) | Connected Apps toggle enabled on `one-atlas-vfan`; OAuth 2.1 DCR handshake (`mcp-remote` + `claude mcp list → Connected`); `tools/list` returned all 4 Warrant tools; live `tools/call` verified `warrant-case-status` (`G1 UNSUPPORTED`, 9/9 green, `openDefeaters: ["WRNT-22"]`), `warrant-explain-node` (`G4 DEFEATED`), `warrant-claim-paths` (`WRNT-15`), and `warrant-lint-gsn` (4 errors → 0) ([transcript card](docs/img/mcp-external-live.png)) |
+| Live Rovo: Safety Case Assessor diagnoses G4 defeated & runs `warrant-lint-gsn` (4 errors → 0) | Verified | [lint loop](docs/img/rovo-lint-loop.png), [status](docs/img/rovo-assessor-status.png) |
 | Seed under Forge's 25 s limit | Verified live in v2.1.0 | v2 seed took ~26 s live and hit the limit. v2.1.0 batched **Reset sample** (delete 11 issues + re-seed 11 issues, transitions, link, baselines and JQL index) completed in **14.36 s** live on `WRNT` with 0 errors in `forge logs -e production` |
-| External third-party MCP client (Claude Code, Codex) | Not yet live | Needs a site admin to allow the client under Connected Apps. The 4 tools are the same Forge functions Rovo called above; [`skill.md`](skill.md) documents the external loop |
 | Large cases (> 25 elements) | Pan/zoom fallback | Exercised offline with a 40-element case |
 
 Warrant reports the state of the evidence behind each claim. It is not a safety verdict, does not certify anything, and does not replace an independent assessor.

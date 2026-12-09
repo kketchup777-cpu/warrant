@@ -94,4 +94,12 @@ issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED")
 
 ## Connecting an external MCP client
 
-Warrant's MCP server is the Forge `rovo:mcp` module named **Warrant** (key `warrant-mcp`). A Jira site admin must first enable Warrant for external clients under Connected Apps before connecting a client to the Atlassian MCP endpoint for your site. Once enabled and authenticated as a Jira user, the four tools above appear with the keys shown; every call runs with that user's Jira permissions, and evidence they cannot see is reported as not visible and counted as unsupported. Live tool calls have been verified through Atlassian Rovo (which invokes the same four Forge functions); an external third-party MCP client session has not yet been tested live.
+Warrant's MCP server is the Forge `rovo:mcp` module named **Warrant** (key `warrant-mcp`), exposed over Atlassian's Forge MCP endpoint:
+
+```text
+https://mcp.atlassian.com/forge/5d964781-3a0d-48cc-86d0-6c1a65a7a802
+```
+
+1. In **Atlassian Administration → Apps → Sites → \<your site\> → Connected apps → Warrant → Details → Tools**, a site admin enables **Expose tools to MCP-compatible apps**.
+2. Connect any OAuth 2.1 MCP client (for example `claude mcp add --transport http warrant https://mcp.atlassian.com/forge/5d964781-3a0d-48cc-86d0-6c1a65a7a802` or `npx -y mcp-remote https://mcp.atlassian.com/forge/5d964781-3a0d-48cc-86d0-6c1a65a7a802 --transport http-only`) and complete the Atlassian OAuth 2.1 consent flow for your site.
+3. `tools/list` returns all four Warrant tools (`warrant-case-status`, `warrant-claim-paths`, `warrant-explain-node`, `warrant-lint-gsn`). Every call runs with that user's Jira permissions; evidence they cannot see is reported as not visible and counted as unsupported. Verified live on `one-atlas-vfan.atlassian.net` on 2026-12-09.
