@@ -35,7 +35,7 @@ Also captured: [Rovo Safety Case Assessor running `warrant-lint-gsn` (4 errors �
 
 ## Demo video
 
-**[Watch the 2:54 Production walkthrough on YouTube](https://youtu.be/EvzYusfCudU)** — live GSN map, reopened `WRNT-5` weakest-link path, native JQL, STALE review baseline, `WRNT-11` defeater slash while 9/9 evidence stay green, and Rovo Safety Case Assessor running `warrant-lint-gsn`. *(Recorded before the v2.1.0 batched reset; the screenshots above show the post-reset keys `WRNT-15` and `WRNT-22`.)*
+**[Watch the 3:44 live screen recording on YouTube](https://youtu.be/efXRsyadvB8)**. It was recorded on Dec 10, 2026 in our own Jira Cloud site (project `WRNT`, Production v2.1.0) and shows: **Reset sample**, reopening the HIL campaign `WRNT-23` (weakest-link path and the issue panel), native JQL, STALE evidence and **Mark reviewed baseline**, the `WRNT-33` defeater slashing G4 while 9/9 evidence stay green, and the Rovo Safety Case Assessor explaining the status and running the `warrant-lint-gsn` loop (4 errors → 0). Waits for Jira and Rovo are shown faster where the on-screen badge says so. The narration is a synthetic voice. *(The screenshots above come from an earlier reset and show the keys `WRNT-15` and `WRNT-22`.)*
 
 ## The problem
 
@@ -82,7 +82,7 @@ Forge stops a synchronous resolver call after 25 seconds. In v2 the seed made it
 
 ## Two-minute walkthrough
 
-1. Open **Warrant safety case** in a Jira project's sidebar and click **Seed AEB safety case**. Note the two keys the success message names: the Sn4 HIL campaign to reopen and the closed D1 defeater bug (`WRNT-5` and `WRNT-11` in the demo video before the v2.1.0 reset; `WRNT-15` and `WRNT-22` in the Production v2.1.0 screenshots above).
+1. Open **Warrant safety case** in a Jira project's sidebar and click **Seed AEB safety case**. Note the two keys the success message names: the Sn4 HIL campaign to reopen and the closed D1 defeater bug (`WRNT-23` and `WRNT-33` in the demo video; `WRNT-15` and `WRNT-22` in the Production v2.1.0 screenshots above).
 2. Open the Sn4 issue in Jira and move it back to **In Progress** (or Reopened). Refresh Warrant: G1 is UNSUPPORTED, the crimson path runs Sn4 → S2 → G3 → G1, and the Sn4 issue panel reads *"Undermines 3 claims up to G1"*.
 3. Click **Open in search** (or paste the JQL): Sn4's issue is listed. Move it to **Done** again: it is now **STALE**, because it changed after review. Open its Warrant issue panel and click **Mark reviewed baseline** (needs Edit issues permission): back to supported, and the JQL is empty.
 4. Reopen the D1 bug (labelled `defeater`). G4 is slashed with a *× defeated by …* pill naming that bug, while all 9 evidence items stay green.
@@ -154,7 +154,7 @@ The offline demo never leaves 127.0.0.1; its `@forge/bridge` shim lives in `revi
 
 ## AI disclosure
 
-Built with AI coding agents under human direction. Claude Opus 5.5 wrote most of the code, tests, UI and documentation. GPT 6.2 Astra and Gemini 4 took part in the idea panel and the blind review rounds that chose and shaped Warrant. The GSN map layout passed an independent 5-second blind comprehension test by a human reviewer before the build. The demo video narration uses Kokoro v1.0 local neural TTS (`am_michael`). All sample data is synthetic. The YAML format follows [gsn2x](https://github.com/jonasthewolf/gsn2x) by Jonas Wolf; Warrant's parser is an independent implementation of a subset plus two extensions (`issue`, `independence`).
+Built with AI coding agents under human direction. Claude Opus 5.5 wrote most of the code, tests, UI and documentation. GPT 6.2 Astra and Gemini 4 took part in the idea panel and the blind review rounds that chose and shaped Warrant. The GSN map layout passed an independent 5-second blind comprehension test by a human reviewer before the build. The demo video narration uses Kokoro v1.0 local neural TTS (`am_michael`). For the replacement demo video (Dec 10, 2026), Claude Opus 5.5 in the pi harness drove the live Jira session in the entrant's own browser, recorded it, and added captions and narration. All sample data is synthetic. The YAML format follows [gsn2x](https://github.com/jonasthewolf/gsn2x) by Jonas Wolf; Warrant's parser is an independent implementation of a subset plus two extensions (`issue`, `independence`).
 
 ## License
 
