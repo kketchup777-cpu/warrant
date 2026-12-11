@@ -99,7 +99,9 @@ function verdict(d) {
   const head = r.verdict.headline;
   const i = head.indexOf(r.rootState);
   const t = tone(r.rootState);
-  const title = i < 0 ? head : [head.slice(0, i), h('span', { class: `state-word ${t}` }, r.rootState), head.slice(i + r.rootState.length)];
+  // The core headline carries the property value (UNSUPPORTED); on screen the state word is
+  // sentence case like the rest of the line, red only when broken. Search and JQL keep the caps.
+  const title = i < 0 ? head : [head.slice(0, i), h('span', { class: `state-word ${t}` }, r.rootState.toLowerCase()), head.slice(i + r.rootState.length)];
   const defeaters = r.openDefeaters.length;
   return h(
     'header',

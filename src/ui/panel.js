@@ -96,7 +96,7 @@ function reviewBlock(d) {
       h('dd', { class: rv && rv.reviewerIsAuthor ? 'bad' : '' }, rv ? `${rv.reviewer}, ${when(rv.reviewedAt)}` : 'nobody yet'),
       d.issue.authorName ? [h('dt', {}, 'Evidence author'), h('dd', {}, d.issue.authorName)] : null,
     ),
-    d.stale ? h('p', { class: 'stale-line bad' }, dot('bad'), 'Changed after its review baseline: the claims above treat it as STALE.') : null,
+    d.stale ? h('p', { class: 'stale-line bad' }, dot('bad'), 'Changed after its review baseline: the claims above treat it as stale.') : null,
     d.canMarkReviewed
       ? h('div', { class: 'act' }, h('button', { type: 'button', class: 'btn primary', disabled: state.busy, onclick: markReviewed }, state.busy ? 'Recording…' : 'Mark reviewed baseline'), h('p', { class: 'meta' }, d.markReviewedReason))
       : h('p', { class: 'meta' }, d.markReviewedReason),
@@ -140,7 +140,7 @@ function render() {
               'p',
               { class: 'case-line meta' },
               `${c.title} (${c.projectKey}): top claim ${c.root} is `,
-              h('span', { class: tone(c.rootState) === 'bad' ? 'bad' : '' }, c.rootState),
+              h('span', { class: tone(c.rootState) === 'bad' ? 'bad' : '' }, String(c.rootState || '').toLowerCase()),
               '. ',
               h('button', { type: 'button', class: 'link', onclick: () => openSearch(d.jql) }, 'Find all evidence that needs attention', h('span', { class: 'away', 'aria-hidden': 'true' }, ' ↗')),
             )
