@@ -35,7 +35,7 @@ Also captured: [Rovo Safety Case Assessor running `warrant-lint-gsn` (4 errors â
 
 ## Demo video
 
-**[Watch the 3:44 live screen recording on YouTube](https://youtu.be/efXRsyadvB8)**. It was recorded on Dec 10, 2026 in our own Jira Cloud site (project `WRNT`, Production v2.1.0) and shows: **Reset sample**, reopening the HIL campaign `WRNT-23` (weakest-link path and the issue panel), native JQL, STALE evidence and **Mark reviewed baseline**, the `WRNT-33` defeater slashing G4 while 9/9 evidence stay green, and the Rovo Safety Case Assessor explaining the status and running the `warrant-lint-gsn` loop (4 errors â†’ 0). Waits for Jira and Rovo are shown faster where the on-screen badge says so. The narration is a synthetic voice. *(The screenshots above come from an earlier reset and show the keys `WRNT-15` and `WRNT-22`.)*
+**[Watch the 3:37 screen recording on YouTube](https://youtu.be/25r-U-3Uqus)**. It was recorded on Dec 10, 2026 in our own Jira Cloud site (project `WRNT`, Production v2.1.0) as continuous takes with the pointer, clicks and typing as they happened, and shows: **Reset sample**, reopening the HIL campaign `WRNT-35` (issue panel and weakest-link path), native JQL, STALE evidence and **Mark reviewed baseline**, the `WRNT-44` defeater defeating G4 while 9/9 evidence stay green, the gsn2x import linter going from 4 errors to 0 as the draft is typed, and the Rovo Safety Case Assessor explaining the status. Waits for Jira, its search index and Rovo play faster where the on-screen label says so. The narration is a synthetic voice. *(The screenshots above come from an earlier reset and show the keys `WRNT-15` and `WRNT-22`.)*
 
 ## The problem
 
