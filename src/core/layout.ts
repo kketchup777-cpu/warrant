@@ -61,13 +61,18 @@ export interface LayoutOptions {
   maxFitNodes?: number;
 }
 
+/**
+ * Text sizes are the smallest that keep the 25-element AEB case in fit mode at 1280 px: the map is
+ * shown at about 0.94 scale in a 1200 px Jira frame, so 12 px here is the floor for every label.
+ * Solution text cannot go above 12 without widening a circle and pushing the AEB case into pan mode.
+ */
 export const DIM: Record<NodeType, { w: number; font: number }> = {
-  Goal: { w: 156, font: 12 },
-  Strategy: { w: 168, font: 12 },
-  Solution: { w: 92, font: 11 },
-  Context: { w: 120, font: 10.5 },
-  Assumption: { w: 120, font: 10.5 },
-  Justification: { w: 120, font: 10.5 },
+  Goal: { w: 156, font: 13 },
+  Strategy: { w: 168, font: 13 },
+  Solution: { w: 92, font: 12 },
+  Context: { w: 120, font: 12.5 },
+  Assumption: { w: 120, font: 12.5 },
+  Justification: { w: 120, font: 12.5 },
 };
 export const ROOT_W = 220;
 const MIN_V_GAP = 30;
@@ -107,7 +112,8 @@ export function wrap(text: string, maxW: number, size: number): string[] {
 
 /** Inner text width available inside a shape. */
 export function innerWidth(type: NodeType, w: number): number {
-  if (type === 'Solution') return w - 16;
+  // The two text lines sit within 12 px of a circle's centre, where its chord is still about w - 4.
+  if (type === 'Solution') return w - 12;
   if (type === 'Strategy') return w - 34;
   if (type === 'Context' || type === 'Assumption' || type === 'Justification') return w - 26;
   return w - 16;

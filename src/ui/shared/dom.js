@@ -48,19 +48,30 @@ export function when(iso) {
   return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
-/** Jira-style status lozenge. Only failing states carry the accent. */
-export function lozenge(state) {
+/** ok (holds), bad (broken) or quiet (undeveloped, context, unknown). Only broken states carry red. */
+export function tone(state) {
   const s = String(state || '').toUpperCase();
-  const tone = s === 'SUPPORTED' ? 'ok' : s === 'UNDEVELOPED' || s === 'CONTEXT' ? 'quiet' : s === 'STALE' ? 'stale' : 'bad';
-  return h('span', { class: `lozenge ${tone}` }, s === 'CONTEXT' ? 'CONTEXT' : s);
+  return s === 'SUPPORTED' ? 'ok' : s === 'UNDEVELOPED' || s === 'CONTEXT' || !s ? 'quiet' : 'bad';
 }
 
-/** "Sn4 → S2 → G3 → G1" with each id in mono. */
+/** The 8 px status dot that stands before a verdict, a row or a state word. */
+export function dot(t) {
+  return h('span', { class: `dot ${t || 'quiet'}`, 'aria-hidden': 'true' });
+}
+
+/** Sentence-case state word with its dot: "● Unsupported". Red text only when broken. */
+export function stateWord(state) {
+  const s = String(state || '').toUpperCase();
+  const word = s ? s[0] + s.slice(1).toLowerCase() : 'Unknown';
+  return h('span', { class: `state ${tone(s)}` }, dot(tone(s)), word);
+}
+
+/** "Sn4 → S2 → G3 → G1" as mono chips; the chips of a broken path are tinted red. */
 export function chain(path, hot) {
   const out = [];
   path.forEach((id, i) => {
     if (i) out.push(h('span', { class: 'arrow', 'aria-hidden': 'true' }, ' → '));
-    out.push(h('code', { class: hot ? 'hot' : '' }, id));
+    out.push(h('code', { class: hot ? 'chip hot' : 'chip' }, id));
   });
   return h('span', { class: 'chain', 'aria-label': path.join(' then ') }, out);
 }

@@ -31,6 +31,10 @@ export const view = {
     const c = context();
     return { accountId: c.accountId, extension: { issue: c.issueKey ? { key: c.issueKey } : undefined, project: c.projectKey ? { key: c.projectKey } : undefined } };
   },
+  /** Jira injects its --ds-* theme tokens here; offline there are none, so warrant.css uses its light fallbacks. */
+  theme: {
+    async enable() {},
+  },
 };
 
 /** In the review console, navigation is reported to the parent page instead of leaving it. */

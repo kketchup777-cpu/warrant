@@ -1,8 +1,11 @@
 /**
- * SVG renderer: quiet drafting-paper style, standard GSN shapes, and one crimson accent reserved for
- * the weakest-link path, broken evidence and defeater marks. Pure string output, presentation
+ * SVG renderer: standard GSN shapes in neutral ink, and one crimson accent reserved for the
+ * weakest-link path, broken evidence and defeater marks. Pure string output, presentation
  * attributes only (no style attributes), so it renders under Forge's Custom UI content policy and
- * downloads as a self-contained file.
+ * downloads as a self-contained file. Inside the app, src/ui/warrant.css maps every PALETTE hex onto
+ * the host's design tokens (CSS outranks presentation attributes), so the map follows Jira's theme;
+ * the classes on each element group (node type, s-<state>, on-path, cause) exist for that stylesheet.
+ * No label is smaller than 12 px.
  */
 
 import { layoutCase, DIM, textWidth, type Layout, type PlacedNode } from './layout';
@@ -159,10 +162,10 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
   const x0 = p.x - p.w / 2;
   const y0 = p.y - p.h / 2;
   const font = DIM[p.type].font;
-  const cls = `node ${p.type.toLowerCase()}${res ? ` s-${res.state.toLowerCase()}` : ''}${hot ? ' on-path' : ''}`;
+  const cls = `node ${p.type.toLowerCase()}${res ? ` s-${res.state.toLowerCase()}` : ''}${hot ? ' on-path' : ''}${isCause ? ' cause' : ''}`;
   const g: string[] = [`<g class="${cls}" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(ariaLabel(p, doc, res))}">`];
-  const idLabel = (x: number, y: number, anchor = 'start') =>
-    `<text x="${f(x)}" y="${f(y)}" font-family="${MONO}" font-size="10.5" font-weight="700" fill="${hot || defeated ? CRIMSON : MUTED}" text-anchor="${anchor}">${esc(p.id)}</text>`;
+  const idLabel = (x: number, y: number, anchor = 'start', text = p.id, room = Infinity) =>
+    `<text x="${f(x)}" y="${f(y)}" font-family="${MONO}" font-size="12" font-weight="700" fill="${hot || defeated ? CRIMSON : MUTED}" text-anchor="${anchor}"${squeeze(text, 12, room)}>${esc(text)}</text>`;
 
   if (p.type === 'Goal') {
     g.push(`<rect class="shape" x="${f(x0)}" y="${f(y0)}" width="${f(p.w)}" height="${f(p.h)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
@@ -171,7 +174,7 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
       g.push(`<line x1="${f(x0 + 4)}" y1="${f(y0 + p.h - 4)}" x2="${f(x0 + p.w - 4)}" y2="${f(y0 + 4)}" stroke="${CRIMSON}" stroke-width="5" stroke-linecap="round" opacity="0.32"/>`);
     }
     g.push(idLabel(x0 + 8, y0 + 15));
-    if (n.issue) g.push(`<text x="${f(x0 + p.w - 8)}" y="${f(y0 + 15)}" font-family="${MONO}" font-size="9.5" fill="${MUTED}" text-anchor="end">${esc(n.issue)}</text>`);
+    if (n.issue) g.push(`<text x="${f(x0 + p.w - 8)}" y="${f(y0 + 15)}" font-family="${MONO}" font-size="12" fill="${MUTED}" text-anchor="end"${squeeze(n.issue, 12, p.w / 2)}>${esc(n.issue)}</text>`);
     g.push(textBlock(p.lines, p.x, y0 + 19, font, font + 3, INK, fill));
     if (n.undeveloped) {
       const by = y0 + p.h;
@@ -191,20 +194,25 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
     const rad = p.w / 2;
     g.push(`<circle class="shape" cx="${f(p.x)}" cy="${f(p.y)}" r="${f(rad)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
     if (defeated) g.push(`<line x1="${f(p.x - rad * 0.68)}" y1="${f(p.y + rad * 0.68)}" x2="${f(p.x + rad * 0.68)}" y2="${f(p.y - rad * 0.68)}" stroke="${CRIMSON}" stroke-width="5" stroke-linecap="round" opacity="0.32"/>`);
+    // One centred block: id line (with the independence level), the text lines, the issue key line.
     const lines = p.lines;
-    const blockH = 12 + lines.length * (font + 2) + 13;
+    const lh = font + 2;
+    const blockH = 13 + lines.length * lh + 14;
     const top = p.y - blockH / 2;
-    g.push(idLabel(p.x, top + 9, 'middle'));
-    g.push(textBlock(lines, p.x, top + 12, font, font + 2, INK, fill));
+    // Usable width of the circle at the far edge of a label line, with 4 px clear of the outline.
+    const chord = (yEdge: number) => 2 * Math.sqrt(Math.max(0, rad * rad - (yEdge - p.y) ** 2)) - 8;
+    g.push(idLabel(p.x, top + 10, 'middle', p.id + (n.independence ? ' · ' + n.independence : ''), chord(top + 1)));
+    g.push(textBlock(lines, p.x, top + 13, font, lh, INK, fill));
     const ev = n.issue ? byKey[n.issue] : undefined;
     const good = res?.state === 'SUPPORTED';
-    const keyY = top + 12 + lines.length * (font + 2) + 12;
+    const keyY = top + 13 + lines.length * lh + 12;
+    const key = (n.issue ?? 'unbound') + (good ? ' ✓' : '');
     g.push(
-      `<text x="${f(p.x)}" y="${f(keyY)}" font-family="${MONO}" font-size="9.5" fill="${good ? INK : CRIMSON}" text-anchor="middle">${esc((n.issue ?? 'unbound') + (n.independence ? ' · ' + n.independence : '') + (good ? ' ✓' : ''))}</text>`,
+      `<text x="${f(p.x)}" y="${f(keyY)}" font-family="${MONO}" font-size="12" fill="${good ? INK : CRIMSON}" text-anchor="middle"${squeeze(key, 12, chord(keyY + 1))}>${esc(key)}</text>`,
     );
     const word = statusWord(res, ev);
     if (word && !defeated) {
-      g.push(`<text class="ext" x="${f(p.x)}" y="${f(p.y + rad + 15)}" font-size="11" font-weight="700" fill="${CRIMSON}" text-anchor="middle">${esc(word)}</text>`);
+      g.push(`<text class="ext" x="${f(p.x)}" y="${f(p.y + rad + 16)}" font-size="12" font-weight="700" fill="${CRIMSON}" text-anchor="middle">${esc(word)}</text>`);
     }
     if (defeated) g.push(defeatPill(p.x - pillWidth(res.defeatedBy) / 2, p.y + rad + 5, res.defeatedBy));
   } else {
@@ -213,12 +221,21 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
     g.push(textBlock(p.lines, p.x, y0 + 6, font, font + 2.5, MUTED, CARD));
     if (p.type !== 'Context') {
       const letter = p.type === 'Assumption' ? 'A' : 'J';
-      g.push(`<text class="ext" x="${f(x0 + p.w - 4)}" y="${f(y0 + p.h + 11)}" font-size="11" font-weight="700" font-style="italic" fill="${INK}">${letter}</text>`);
+      g.push(`<text class="ext" x="${f(x0 + p.w - 4)}" y="${f(y0 + p.h + 12)}" font-size="12" font-weight="700" font-style="italic" fill="${INK}">${letter}</text>`);
     }
-    g.push(`<text class="ext" x="${f(x0 + 2)}" y="${f(y0 - 4)}" font-family="${MONO}" font-size="9.5" fill="${MUTED}">${esc(p.id)}</text>`);
+    g.push(`<text class="ext" x="${f(x0 + 2)}" y="${f(y0 - 4)}" font-family="${MONO}" font-size="12" fill="${MUTED}">${esc(p.id)}</text>`);
   }
   g.push('</g>');
   return g.join('');
+}
+
+/**
+ * Monospace labels advance 0.6 em per character. A label longer than `room` (a long project key in a
+ * small circle) is fitted with textLength instead of spilling over the outline.
+ */
+function squeeze(text: string, size: number, room: number): string {
+  const width = [...text].length * 0.6 * size;
+  return width > room && room > 0 ? ` textLength="${f(room)}" lengthAdjust="spacingAndGlyphs"` : '';
 }
 
 function pillText(keys: string[]): string {
@@ -226,21 +243,21 @@ function pillText(keys: string[]): string {
 }
 
 export function pillWidth(keys: string[]): number {
-  return Math.ceil(textWidth(pillText(keys), 11) * 1.06) + 16;
+  return Math.ceil(textWidth(pillText(keys), 12) * 1.06) + 18;
 }
 
-/** Bold crimson pill under a defeated element: "× defeated by AEB-31". */
+/** Crimson pill under a defeated element: "× defeated by AEB-31". */
 function defeatPill(x: number, y: number, keys: string[]): string {
   const w = pillWidth(keys);
-  return `<g class="ext defeat-pill"><rect x="${f(x)}" y="${f(y)}" width="${w}" height="19" rx="9.5" fill="${CRIMSON}"/><text x="${f(x + w / 2)}" y="${f(y + 13.5)}" font-size="11" font-weight="700" fill="${CARD}" text-anchor="middle">${esc(pillText(keys))}</text></g>`;
+  return `<g class="ext defeat-pill"><rect x="${f(x)}" y="${f(y)}" width="${w}" height="20" rx="10" fill="${CRIMSON}"/><text x="${f(x + w / 2)}" y="${f(y + 14.2)}" font-size="12" font-weight="700" fill="${CARD}" text-anchor="middle">${esc(pillText(keys))}</text></g>`;
 }
 
 function legend(y: number, width: number): string {
   const items: string[] = [];
   let x = 24;
   const label = (t: string) => {
-    items.push(`<text x="${x}" y="${y + 4}" font-size="11" fill="${MUTED}">${esc(t)}</text>`);
-    x += Math.ceil(textWidth(t, 11)) + 22;
+    items.push(`<text x="${x}" y="${y + 4}" font-size="12" fill="${MUTED}">${esc(t)}</text>`);
+    x += Math.ceil(textWidth(t, 12)) + 22;
   };
   items.push(`<rect x="${x}" y="${y - 6}" width="16" height="11" fill="${CARD}" stroke="${INK}"/>`);
   x += 22;
@@ -260,9 +277,9 @@ function legend(y: number, width: number): string {
   items.push(`<line x1="${x}" y1="${y - 1}" x2="${x + 22}" y2="${y - 1}" stroke="${CRIMSON}" stroke-width="2.6"/>`);
   x += 28;
   label('Weakest link');
-  items.push(`<rect x="${x}" y="${y - 7}" width="24" height="13" rx="6.5" fill="${CRIMSON}"/><text x="${x + 12}" y="${y + 3}" font-size="10" font-weight="700" fill="${CARD}" text-anchor="middle">×</text>`);
+  items.push(`<rect x="${x}" y="${y - 8}" width="24" height="15" rx="7.5" fill="${CRIMSON}"/><text x="${x + 12}" y="${y + 3.5}" font-size="12" font-weight="700" fill="${CARD}" text-anchor="middle">×</text>`);
   x += 30;
   label('Defeated by an open bug');
-  items.push(`<text x="${width - 24}" y="${y + 4}" font-size="11" fill="${MUTED}" text-anchor="end">Evidence-state overlay, not a safety verdict</text>`);
+  items.push(`<text x="${width - 24}" y="${y + 4}" font-size="12" fill="${MUTED}" text-anchor="end">Evidence-state overlay, not a safety verdict</text>`);
   return `<g id="legend"><line x1="24" y1="${y - 18}" x2="${width - 24}" y2="${y - 18}" stroke="${RULE}"/>${items.join('')}</g>`;
 }

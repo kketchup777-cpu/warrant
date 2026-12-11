@@ -1,14 +1,16 @@
 /**
  * Warrant project page (`jira:projectPage` warrant-map).
  *
- * Order on screen: verdict sentence → count line → GSN sheet (click any element to inspect) →
- * JQL row → elements that need attention → Import gsn2x YAML (live lint) → sample controls.
+ * Order on screen: verdict sentence with its status dot → muted count line → GSN map on the page
+ * surface (click any element to inspect it) → JQL strip → elements that need attention → Import gsn2x
+ * YAML (live lint) → sample controls.
  * The SVG comes from the backend renderer (src/core/render.ts); the import panel lints in the browser
  * with the same pure linter the backend and the MCP action use.
  */
+import { view } from '@forge/bridge';
 import { lintGsn } from '../core/lint';
 import { call, openIssue, openSearch } from './shared/api';
-import { chain, copyText, h, lozenge, mount, plural, when } from './shared/dom';
+import { chain, copyText, dot, h, mount, plural, stateWord, tone, when } from './shared/dom';
 
 const root = document.getElementById('root');
 const state = { data: null, selected: null, zoom: 1, centred: false, busy: null, notice: null, draft: null, draftTitle: '', confirmReset: false, loadedAt: null };
@@ -79,12 +81,25 @@ async function act(name, payload, done) {
 
 /* ------------------------------------------------------------------ pieces */
 
+/** A sentence-case section title with an optional muted clause beside it. */
+function sectionHead(id, title, meta) {
+  return h('div', { class: 'section-head' }, h('h2', { id }, title), meta ? h('span', { class: 'meta' }, meta) : null);
+}
+
+/** An element id or issue key as a neutral mono chip that acts. */
+function chipButton(text, onclick, label) {
+  return h('button', { type: 'button', class: 'chip', onclick, 'aria-label': label || null }, text);
+}
+
+/** The opens-elsewhere mark after a link that leaves the page. */
+const away = () => h('span', { class: 'away', 'aria-hidden': 'true' }, ' ↗');
+
 function verdict(d) {
   const r = d.result;
   const head = r.verdict.headline;
   const i = head.indexOf(r.rootState);
-  const failing = r.rootState !== 'SUPPORTED' && r.rootState !== 'UNDEVELOPED';
-  const title = i < 0 ? head : [head.slice(0, i), h('span', { class: failing ? 'state-word bad' : 'state-word' }, r.rootState), head.slice(i + r.rootState.length)];
+  const t = tone(r.rootState);
+  const title = i < 0 ? head : [head.slice(0, i), h('span', { class: `state-word ${t}` }, r.rootState), head.slice(i + r.rootState.length)];
   const defeaters = r.openDefeaters.length;
   return h(
     'header',
@@ -92,12 +107,12 @@ function verdict(d) {
     h(
       'div',
       { class: 'verdict-text' },
-      h('h1', {}, title),
+      h('h1', {}, dot(t), title),
       h('p', { class: 'detail' }, r.verdict.detail),
       alsoLine(d),
       h(
         'p',
-        { class: 'counts' },
+        { class: 'counts meta' },
         h('span', { class: 'num' }, `${r.evidenceSupported} of ${plural(r.evidenceTotal, 'evidence item')} supported`),
         ' · ',
         h('span', { class: defeaters ? 'num bad' : 'num' }, plural(defeaters, 'open defeater')),
@@ -124,7 +139,7 @@ function alsoLine(d) {
     'p',
     { class: 'detail also' },
     'Also: ',
-    others.slice(0, 3).map((a, i) => [i ? ', ' : '', h('button', { type: 'button', class: 'link mono bad', onclick: () => select(a.node) }, a.node), ` ${WORD[a.state] || a.state.toLowerCase()}${a.issue ? ` (${a.issue})` : ''}`]),
+    others.slice(0, 3).map((a, i) => [i ? ', ' : '', chipButton(a.node, () => select(a.node), `Inspect ${a.node}`), ' ', h('span', { class: 'bad' }, WORD[a.state] || a.state.toLowerCase()), a.issue ? ` (${a.issue})` : '']),
     others.length > 3 ? ` and ${others.length - 3} more under Needs attention` : '',
     '.',
   );
@@ -233,12 +248,7 @@ function drawer(d, id) {
     const i = e.issue;
     rows.push(
       h('dt', {}, 'Jira issue'),
-      h(
-        'dd',
-        {},
-        h('button', { type: 'button', class: 'link mono', onclick: () => openIssue(i.key) }, i.key),
-        i.found ? ` ${i.summary}` : ' not found or not visible to you',
-      ),
+      h('dd', {}, chipButton(i.key, () => openIssue(i.key), `Open ${i.key} in Jira`), i.found ? ` ${i.summary}` : ' not found or not visible to you'),
     );
     if (i.found) {
       rows.push(h('dt', {}, 'Status'), h('dd', {}, i.status, i.statusCategory !== 'done' ? h('span', { class: 'bad' }, ' (not Done)') : null));
@@ -252,7 +262,7 @@ function drawer(d, id) {
     const ind = e.independence;
     rows.push(
       h('dt', {}, `ASIL D independence (${ind.level})`),
-      h('dd', { class: ind.ok ? '' : 'bad' }, ind.ok ? '✓ Reviewer is not the evidence author' : ind.reason),
+      h('dd', { class: ind.ok ? '' : 'bad' }, dot(ind.ok ? 'ok' : 'bad'), ind.ok ? 'Reviewer is not the evidence author' : ind.reason),
     );
   }
   if (e.defeatedBy.length) {
@@ -261,7 +271,7 @@ function drawer(d, id) {
       h(
         'dd',
         {},
-        e.defeatedBy.map((x) => h('div', { class: 'bad' }, h('button', { type: 'button', class: 'link mono bad', onclick: () => openIssue(x.key) }, x.key), ` ${x.summary || ''} (${x.status || 'open'})`)),
+        e.defeatedBy.map((x) => h('div', { class: 'defeater' }, dot('bad'), chipButton(x.key, () => openIssue(x.key), `Open ${x.key} in Jira`), ` ${x.summary || ''} (${x.status || 'open'})`)),
       ),
     );
   }
@@ -271,18 +281,18 @@ function drawer(d, id) {
       h(
         'dd',
         { class: 'kids' },
-        e.supportedBy.map((k) => h('button', { type: 'button', class: 'kid', onclick: () => select(k.node) }, h('code', {}, k.node), ' ', lozenge(k.state))),
+        e.supportedBy.map((k) => h('button', { type: 'button', class: 'kid', onclick: () => select(k.node) }, h('code', { class: 'chip' }, k.node), stateWord(k.state))),
       ),
     );
   }
-  if (e.inContextOf.length) rows.push(h('dt', {}, 'In context of'), h('dd', {}, e.inContextOf.map((c) => h('div', {}, h('code', {}, c.node), ` ${c.text}`))));
+  if (e.inContextOf.length) rows.push(h('dt', {}, 'In context of'), h('dd', {}, e.inContextOf.map((c) => h('div', {}, h('code', { class: 'chip' }, c.node), ` ${c.text}`))));
   rows.push(h('dt', {}, 'Path to top claim'), h('dd', {}, chain(e.path, e.onWeakestLink && e.state !== 'SUPPORTED')));
   return h(
     'aside',
     { class: 'drawer', 'aria-label': `Element ${id}`, onkeydown: (ev) => ev.key === 'Escape' && select(id) },
-    h('div', { class: 'drawer-head' }, h('h2', {}, h('code', {}, e.node), ` ${e.type}`), h('button', { type: 'button', class: 'btn small close', onclick: () => select(id), 'aria-label': 'Close the inspector' }, 'Close')),
+    h('div', { class: 'drawer-head' }, h('h2', {}, h('code', { class: 'chip' }, e.node), ` ${e.type}`), h('button', { type: 'button', class: 'btn small close', onclick: () => select(id), 'aria-label': 'Close the inspector' }, 'Close')),
     h('p', { class: 'claim' }, e.text),
-    h('p', { class: 'state-line' }, lozenge(e.state), e.onWeakestLink && e.state !== 'SUPPORTED' ? h('span', { class: 'bad' }, ' on the weakest link') : null),
+    h('p', { class: 'state-line' }, stateWord(e.state), e.onWeakestLink && e.state !== 'SUPPORTED' ? h('span', { class: 'bad' }, ' on the weakest link') : null),
     h('p', { class: 'reason' }, capital(e.reason), '.'),
     h('dl', {}, rows),
   );
@@ -294,16 +304,16 @@ function jqlRow(d) {
   return h(
     'section',
     { class: 'jql', 'aria-labelledby': 'jql-h' },
-    h('h2', { id: 'jql-h' }, 'Find these issues in Jira', h('span', { class: 'muted' }, ' — the warrant issue property is indexed for JQL')),
+    sectionHead('jql-h', 'Find these issues in Jira', 'the warrant issue property is indexed for JQL'),
     h(
       'div',
       { class: 'jql-row' },
-      h('input', { class: 'mono', id: 'jql', readonly: true, value: d.jql, 'aria-label': 'JQL for evidence that needs attention', onfocus: (e) => e.target.select() }),
+      h('input', { class: 'mono', id: 'jql', readonly: true, value: d.jql, size: d.jql.length, 'aria-label': 'JQL for evidence that needs attention', onfocus: (e) => e.target.select() }),
       h(
         'button',
         {
           type: 'button',
-          class: 'btn',
+          class: 'link',
           onclick: async () => {
             const ok = await copyText(d.jql);
             state.notice = ok ? { kind: 'ok', text: 'JQL copied.' } : { kind: 'error', text: 'Copy was blocked here. The JQL field is selected; press Ctrl+C or ⌘C.' };
@@ -313,7 +323,7 @@ function jqlRow(d) {
         },
         'Copy JQL',
       ),
-      h('button', { type: 'button', class: 'btn primary', onclick: () => openSearch(d.jql) }, 'Open in search'),
+      h('button', { type: 'button', class: 'link', onclick: () => openSearch(d.jql) }, 'Open in search', away()),
     ),
   );
 }
@@ -323,10 +333,10 @@ function attention(d) {
   return h(
     'section',
     { class: 'attention', 'aria-labelledby': 'att-h' },
-    h('h2', { id: 'att-h' }, 'Needs attention', h('span', { class: 'muted' }, ` — ${plural(d.attention.length, 'element')}`)),
+    sectionHead('att-h', 'Needs attention', plural(d.attention.length, 'element')),
     h(
       'table',
-      {},
+      { class: 'rows' },
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Element'), h('th', { scope: 'col' }, 'Issue'), h('th', { scope: 'col' }, 'State'), h('th', { scope: 'col' }, 'Why'))),
       h(
         'tbody',
@@ -335,9 +345,9 @@ function attention(d) {
           h(
             'tr',
             {},
-            h('td', {}, h('button', { type: 'button', class: 'link mono', onclick: () => select(a.node) }, a.node)),
-            h('td', {}, a.issue ? h('button', { type: 'button', class: 'link mono', onclick: () => openIssue(a.issue) }, a.issue) : '—'),
-            h('td', {}, lozenge(a.state)),
+            h('td', {}, chipButton(a.node, () => select(a.node), `Inspect ${a.node}`)),
+            h('td', {}, a.issue ? chipButton(a.issue, () => openIssue(a.issue), `Open ${a.issue} in Jira`) : h('span', { class: 'muted' }, '—')),
+            h('td', {}, stateWord(a.state)),
             h('td', {}, capital(a.reason)),
           ),
         ),
@@ -353,8 +363,8 @@ function importPanel(d) {
   const canSave = d.canAdmin && report.ok && !state.busy;
   return h(
     'section',
-    { class: 'import', 'aria-labelledby': 'imp-h' },
-    h('h2', { id: 'imp-h' }, 'Import a gsn2x safety case', h('span', { class: 'muted' }, ' — checked against GSN-E01 to GSN-E06 as you type')),
+    { class: 'import tool', 'aria-labelledby': 'imp-h' },
+    sectionHead('imp-h', 'Import a gsn2x safety case', 'checked against GSN-E01 to GSN-E06 as you type'),
     h(
       'div',
       { class: 'import-grid' },
@@ -379,11 +389,12 @@ function importPanel(d) {
           h('input', { id: 'draft-title', value: state.draftTitle, placeholder: 'Brake-by-wire safety case', oninput: (e) => (state.draftTitle = e.target.value) }),
           h(
             'button',
-            { type: 'button', class: 'btn primary', id: 'save', disabled: !canSave, onclick: () => act('importCase', { yaml: state.draft, title: state.draftTitle }, () => 'Saved. The map above now shows this case, evaluated against live Jira.') },
+            // The one primary action on a page that has a case; on an empty page Seed is the primary.
+            { type: 'button', class: d.hasCase ? 'btn primary' : 'btn', id: 'save', disabled: !canSave, onclick: () => act('importCase', { yaml: state.draft, title: state.draftTitle }, () => 'Saved. The map above now shows this case, evaluated against live Jira.') },
             state.busy === 'importCase' ? 'Saving…' : "Save as this project's safety case",
           ),
         ),
-        h('p', { class: 'muted', id: 'save-note' }, d.canAdmin ? (errors ? 'Fix the errors before saving.' : 'Saving replaces the project\'s current case.') : `Only an administrator of ${d.project.key} can save a case. Anyone can lint a draft here.`),
+        h('p', { class: 'meta', id: 'save-note' }, d.canAdmin ? (errors ? 'Fix the errors before saving.' : 'Saving replaces the project\'s current case.') : `Only an administrator of ${d.project.key} can save a case. Anyone can lint a draft here.`),
       ),
       h('div', { class: 'lint', id: 'lint', 'aria-live': 'polite' }, lintView(report)),
     ),
@@ -392,15 +403,15 @@ function importPanel(d) {
 
 function lintView(report) {
   const head = report.ok
-    ? h('p', { class: 'lint-head' }, `✓ Well-formed: ${plural(report.elements, 'element')}, 0 errors, ${plural(report.warnings, 'warning')}.`)
-    : h('p', { class: 'lint-head bad' }, `${plural(report.errors, 'error')}, ${plural(report.warnings, 'warning')} in ${plural(report.elements, 'element')}.`);
+    ? h('p', { class: 'lint-head' }, dot('ok'), `Well-formed: ${plural(report.elements, 'element')}, 0 errors, ${plural(report.warnings, 'warning')}.`)
+    : h('p', { class: 'lint-head bad' }, dot('bad'), `${plural(report.errors, 'error')}, ${plural(report.warnings, 'warning')} in ${plural(report.elements, 'element')}.`);
   if (!report.diagnostics.length) return [head];
   return [
     head,
     h(
       'table',
-      {},
-      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Rule'), h('th', { scope: 'col' }, 'Line'), h('th', { scope: 'col' }, 'Element'), h('th', { scope: 'col' }, 'Finding and fix'))),
+      { class: 'rows findings' },
+      h('thead', { class: 'sr-only' }, h('tr', {}, h('th', { scope: 'col' }, 'Rule'), h('th', { scope: 'col' }, 'Line'), h('th', { scope: 'col' }, 'Element'), h('th', { scope: 'col' }, 'Finding and fix'))),
       h(
         'tbody',
         {},
@@ -408,9 +419,9 @@ function lintView(report) {
           h(
             'tr',
             { class: x.severity === 'error' ? 'err' : 'warn' },
-            h('td', { class: 'mono' }, x.rule),
-            h('td', { class: 'num' }, x.line ?? '—'),
-            h('td', { class: 'mono' }, x.node ?? '—'),
+            h('td', { class: 'rule' }, dot(x.severity === 'error' ? 'bad' : 'warn'), h('code', { class: 'chip' }, x.rule), h('span', { class: 'sr-only' }, x.severity === 'error' ? ' error' : ' warning')),
+            h('td', { class: 'line num meta' }, x.line ? `line ${x.line}` : '—'),
+            h('td', {}, x.node ? h('code', { class: 'chip' }, x.node) : h('span', { class: 'meta' }, '—')),
             h('td', {}, x.message, x.hint ? h('div', { class: 'hint' }, 'Fix: ', x.hint) : null),
           ),
         ),
@@ -441,19 +452,19 @@ function sampleSection(d) {
     body.push(h('p', { class: 'muted' }, `Only an administrator of ${d.project.key} can seed or reset the sample.`));
   } else if (!seeded) {
     body.push(
-      h('p', {}, 'Creates 11 Jira issues in this project (9 evidence items, 1 claim, 1 closed bug labelled defeater), one link, and the 25-element AEB ODD-2 safety case. Dates count from today.'),
-      h('button', { type: 'button', class: 'btn primary', disabled: !!state.busy, onclick: seed }, state.busy === 'seedSample' ? 'Seeding…' : 'Seed AEB safety case'),
+      h('p', { class: 'muted' }, 'Creates 11 Jira issues in this project (9 evidence items, 1 claim, 1 closed bug labelled defeater), one link, and the 25-element AEB ODD-2 safety case. Dates count from today.'),
+      h('div', { class: 'actions' }, h('button', { type: 'button', class: d.hasCase ? 'btn' : 'btn primary', disabled: !!state.busy, onclick: seed }, state.busy === 'seedSample' ? 'Seeding…' : 'Seed AEB safety case')),
     );
   } else {
     body.push(
-      h('p', {}, `Seeded ${seeded.seededOn}: `, Object.entries(seeded.issues).map(([ref, key], i) => [i ? ', ' : '', h('code', {}, ref), ' ', h('button', { type: 'button', class: 'link mono', onclick: () => openIssue(key) }, key)])),
+      h('p', { class: 'seeded' }, `Seeded ${seeded.seededOn}: `, Object.entries(seeded.issues).map(([ref, key], i) => [i ? ', ' : '', h('span', { class: 'pair' }, h('span', { class: 'ref' }, ref), ' ', chipButton(key, () => openIssue(key), `Open ${key} in Jira`))])),
       h(
         'p',
         { class: 'muted' },
         'Try it: reopen ',
-        h('code', {}, seeded.issues.Sn4),
+        h('code', { class: 'chip' }, seeded.issues.Sn4),
         ' (HIL campaign R12) in Jira, or reopen ',
-        h('code', {}, seeded.issues.D1),
+        h('code', { class: 'chip' }, seeded.issues.D1),
         ' (the closed defeater bug), then Refresh.',
       ),
       state.confirmReset
@@ -461,13 +472,17 @@ function sampleSection(d) {
             'div',
             { class: 'confirm' },
             h('span', {}, 'Delete the 11 sample issues and seed them again? Your own issues are not touched.'),
-            h('button', { type: 'button', class: 'btn danger', onclick: () => act('resetSample', {}, (r) => `Reset: removed ${r.seeded.removed.issues} sample issues and seeded ${Object.keys(r.seeded.issues).length} new ones.`) }, state.busy === 'resetSample' ? 'Resetting…' : 'Delete and re-seed'),
-            h('button', { type: 'button', class: 'btn', onclick: () => ((state.confirmReset = false), render()) }, 'Cancel'),
+            h(
+              'span',
+              { class: 'actions' },
+              h('button', { type: 'button', class: 'btn danger', onclick: () => act('resetSample', {}, (r) => `Reset: removed ${r.seeded.removed.issues} sample issues and seeded ${Object.keys(r.seeded.issues).length} new ones.`) }, state.busy === 'resetSample' ? 'Resetting…' : 'Delete and re-seed'),
+              h('button', { type: 'button', class: 'btn', onclick: () => ((state.confirmReset = false), render()) }, 'Cancel'),
+            ),
           )
-        : h('button', { type: 'button', class: 'btn', disabled: !!state.busy, onclick: () => ((state.confirmReset = true), render()) }, 'Reset sample'),
+        : h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', disabled: !!state.busy, onclick: () => ((state.confirmReset = true), render()) }, 'Reset sample')),
     );
   }
-  return h('section', { class: 'sample', 'aria-labelledby': 'sample-h' }, h('h2', { id: 'sample-h' }, 'Sample safety case', h('span', { class: 'muted' }, ' — AEB, ODD-2, synthetic data')), body);
+  return h('section', { class: 'sample tool', 'aria-labelledby': 'sample-h' }, sectionHead('sample-h', 'Sample safety case', 'AEB, ODD-2, synthetic data'), body);
 }
 
 function seed() {
@@ -486,7 +501,7 @@ function empty(d) {
     h(
       'div',
       { class: 'verdict-text' },
-      h('h1', {}, `No safety case in ${d.project.key} yet`),
+      h('h1', {}, dot('quiet'), `No safety case in ${d.project.key} yet`),
       h('p', { class: 'detail' }, d.canAdmin ? 'Seed the AEB sample to see a live GSN safety case on real Jira issues in one click, or import your own gsn2x YAML below.' : `Ask an administrator of ${d.project.key} to seed the AEB sample or import a gsn2x safety case.`),
     ),
   );
@@ -515,4 +530,17 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-load();
+/**
+ * Jira's light or dark theme arrives as --ds-* tokens on <html>; ask for them before the first render.
+ * The wait is capped: tokens are CSS variables, so a late answer still re-themes the page in place.
+ */
+async function start() {
+  try {
+    await Promise.race([view.theme.enable(), new Promise((resolve) => setTimeout(resolve, 1500))]);
+  } catch {
+    /* an older host without theming: the light fallbacks in warrant.css apply */
+  }
+  load();
+}
+
+start();

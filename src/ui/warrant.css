@@ -1,157 +1,272 @@
-/* Warrant: drafting paper, ink, and one crimson accent for the weakest link. */
+/*
+ * Warrant: part of Jira until something breaks. Every colour is a Jira design token (--ds-*) with a
+ * light fallback for the offline review; view.theme.enable() supplies the tokens, so the dark theme
+ * comes from the host, not from a second stylesheet. Neutrals carry the page; red marks only what
+ * is broken (the weakest link, a defeated claim, a failing lint rule); green is a small "holds" dot.
+ */
 :root {
-  --paper: #f8f8f5;
-  --sheet: #ffffff;
-  --ink: #18212f;
-  --graphite: #5b6472;
-  --rule: #dcdcd5;
-  --crimson: #c42a2f;
-  --crimson-tint: #fbeceb;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, Menlo, "SF Mono", Consolas, monospace;
+  --ink: var(--ds-text, #292A2E);
+  --muted: var(--ds-text-subtle, #6B6E76);
+  --subtlest: var(--ds-text-subtlest, #8C8F97);
+  --line: var(--ds-border, #E3E4E6);
+  --shape: var(--ds-border-bold, #7D818A);
+  --field: var(--ds-border-input, #8C8F97);
+  --chip: var(--ds-background-neutral, #F1F2F4);
+  --chip-hover: var(--ds-background-neutral-hovered, #E3E4E6);
+  --hover: var(--ds-background-neutral-subtle-hovered, #F1F2F4);
+  --pressed: var(--ds-background-neutral-subtle-pressed, #E3E4E6);
+  --surface: var(--ds-surface, #FFFFFF);
+  --overlay: var(--ds-surface-overlay, #FFFFFF);
+  --red: var(--ds-icon-danger, #C9372C);
+  --red-text: var(--ds-text-danger, #AE2E24);
+  --red-tint: var(--ds-background-danger, #FFECEB);
+  --red-bold: var(--ds-background-danger-bold, #C9372C);
+  --red-bold-hover: var(--ds-background-danger-bold-hovered, #AE2E24);
+  --green: var(--ds-icon-success, #22A06B);
+  --warn: var(--ds-icon-warning, #E06C00);
+  --warn-text: var(--ds-text-warning, #A54800);
+  --link: var(--ds-link, #1868DB);
+  --brand: var(--ds-background-brand-bold, #1868DB);
+  --brand-hover: var(--ds-background-brand-bold-hovered, #1558BC);
+  --inverse: var(--ds-text-inverse, #FFFFFF);
+  --focus: var(--ds-border-focused, #4688EC);
+  --disabled-bg: var(--ds-background-disabled, #F7F8F9);
+  --disabled-text: var(--ds-text-disabled, #A9ABAF);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pad: 24px;
+  /* Follow the host: light unless Jira's dark theme set data-color-mode on <html>. Offline there are no
+     tokens and the fallbacks are the light palette, so following the OS here would mismatch. */
   color-scheme: light;
 }
+:root[data-color-mode="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
-/* slop-ok: default-font-only — operate surface inside Jira under a zero-egress rule: Atlassian Sans cannot load, a neutral OS UI sans is the convention (plan.md "Type"); the decision lives in the mono face for ids/keys/JQL/YAML and the 700–800 verdict weight. */
-html, body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+/* slop-ok: default-font-only — an operate surface inside Jira under a zero-egress rule: Atlassian Sans cannot be bundled or fetched, so the OS UI sans is the native-looking choice (plan.md "Type"); the app's own voice is the GSN drawing, not a face. */
+html, body { margin: 0; background: var(--surface); color: var(--ink); font: 14px/20px var(--sans); -webkit-font-smoothing: antialiased; }
 button, input, textarea { font: inherit; color: inherit; }
-/* slop-ok: default-font-only — the system monospace is the data face by role (element ids, issue keys, rule ids, JQL, YAML); no remote font may load under zero egress. */
-code, .mono { font-family: var(--mono); font-size: 0.93em; }
+/* slop-ok: default-font-only — the system monospace is the data face by role, only inside chips and the YAML editor (element ids, issue keys, rule ids, JQL); no font may load under zero egress. */
+.mono { font-family: var(--mono); }
+code, .chip { font: 12px/18px var(--mono); background: var(--chip); color: var(--ink); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }
-.muted { color: var(--graphite); }
-.small { font-size: 12.5px; }
-.bad { color: var(--crimson); }
+.muted { color: var(--muted); }
+.meta { color: var(--muted); font-size: 12px; line-height: 16px; }
+.bad { color: var(--red-text); }
 .sr-only, .offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.loading { color: var(--graphite); }
+.loading { margin: 0; color: var(--muted); }
+.loading::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid var(--line); border-top-color: var(--muted); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading::before { animation: none; } }
 
-/* ---------- controls ---------- */
-.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--ink); border-radius: 3px; background: var(--sheet); cursor: pointer; font-weight: 600; font-size: 14px; }
-.btn.small { min-height: 26px; padding: 2px 8px; font-size: 13px; }
-.btn.primary { background: var(--ink); color: var(--sheet); }
-.btn.danger { border-color: var(--crimson); color: var(--crimson); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn:focus-visible, .link:focus-visible, input:focus-visible, textarea:focus-visible, .kid:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.link { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.link.bad { color: var(--crimson); }
+/* ---------- status: an 8 px dot, then a sentence-case word ---------- */
+.dot { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--subtlest); vertical-align: 1px; }
+.dot.ok { background: var(--green); }
+.dot.bad { background: var(--red); }
+.dot.warn { background: var(--warn); }
+.state { white-space: nowrap; }
+.state .dot { margin-right: 6px; }
+.state.bad, .state-text.bad, .state-word.bad { color: var(--red-text); }
+.state.quiet, .state-text.quiet { color: var(--muted); }
+.state-text { font-weight: 600; }
+
+/* ---------- chips, chains, links ---------- */
+button.chip { border: 0; cursor: pointer; vertical-align: baseline; }
+.chip.hot { background: var(--red-tint); color: var(--red-text); }
+.chain .arrow { color: var(--subtlest); }
+.link { border: 0; background: none; padding: 0; color: var(--link); cursor: pointer; }
+.away { font-size: 12px; }
+
+/* ---------- buttons: one brand-blue primary per surface, the rest quiet ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.btn.small { height: 28px; padding: 0 10px; }
+.btn.primary { border-color: transparent; background: var(--brand); color: var(--inverse); }
+.btn.danger { border-color: transparent; background: var(--red-bold); color: var(--inverse); }
+.btn:disabled { border-color: transparent; background: var(--disabled-bg); color: var(--disabled-text); cursor: not-allowed; }
+.btn:not(:disabled):active { background: var(--pressed); }
+.btn.primary:not(:disabled):active { background: var(--brand-hover); }
+.btn.danger:not(:disabled):active { background: var(--red-bold-hover); }
 @media (hover: hover) and (pointer: fine) {
-  .btn:not(:disabled):hover { background: #eef0ec; }
-  .btn.primary:not(:disabled):hover { background: #2b3547; }
+  .btn:not(:disabled):hover { background: var(--hover); }
+  .btn.primary:not(:disabled):hover { background: var(--brand-hover); }
+  .btn.danger:not(:disabled):hover { background: var(--red-bold-hover); }
+  .link:hover { text-decoration: underline; }
+  button.chip:hover, .kid:hover .chip { background: var(--chip-hover); text-decoration: underline; }
+  button.chip.hot:hover { background: var(--red-tint); }
 }
+.btn:focus-visible, .link:focus-visible, button.chip:focus-visible, .kid:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* ---------- Jira-style status lozenges ---------- */
-.lozenge { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 12px; font-weight: 700; line-height: 18px; letter-spacing: 0.01em; vertical-align: 1px; border: 1px solid var(--ink); color: var(--ink); background: var(--sheet); white-space: nowrap; }
-.lozenge.ok { border-color: var(--rule); color: var(--ink); }
-.lozenge.quiet { border-color: var(--rule); color: var(--graphite); }
-.lozenge.stale { border: 1px dashed var(--crimson); color: var(--crimson); }
-.lozenge.bad { border-color: var(--crimson); background: var(--crimson); color: var(--sheet); }
+/* ---------- project page: sentence → drawing → rows → tools ---------- */
+.page { max-width: 1400px; margin: 0 auto; padding: 24px var(--pad) 40px; }
+.verdict { display: flex; gap: 24px; align-items: flex-start; justify-content: space-between; }
+/* The status dot hangs in an 18 px gutter so every line of the verdict starts on one edge. */
+.verdict-text { min-width: 0; padding-left: 18px; }
+.verdict h1 { margin: 0; max-width: 72ch; font-size: 20px; line-height: 28px; font-weight: 600; }
+.verdict h1 > .dot { margin: 0 10px 0 -18px; vertical-align: 3px; }
+.verdict .detail { margin: 4px 0 0; max-width: 110ch; }
+.verdict .detail.also { margin-top: 4px; }
+.verdict .counts { margin: 8px 0 0; }
+.verdict .counts .num.bad { color: var(--red-text); }
+.verdict-actions { display: flex; flex: none; gap: 8px; }
 
-/* ---------- project page ---------- */
-.page { max-width: 1400px; margin: 0 auto; padding: 16px 20px 40px; }
-.verdict { display: flex; gap: 24px; align-items: flex-start; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
-.verdict h1 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; max-width: 60ch; }
-.state-word { font-weight: 800; }
-.state-word.bad { color: var(--crimson); }
-.verdict .detail { margin: 6px 0 0; font-size: 15px; max-width: 95ch; }
-.verdict .counts { margin: 6px 0 0; color: var(--graphite); font-size: 13px; }
-.verdict .counts .num { color: var(--ink); font-weight: 600; }
-.verdict .counts .num.bad { color: var(--crimson); }
-.verdict-actions { display: flex; gap: 8px; flex-shrink: 0; }
-
-.notice { min-height: 0; margin: 8px 0 0; font-size: 13.5px; }
+.notice { margin: 12px 0 0; padding-left: 18px; }
 .notice:empty { display: none; }
-.verdict + .notice:empty + section { border-top: 0; }
-.notice.ok { color: var(--ink); }
-.notice.ok::before { content: "✓ "; }
-.notice.error { color: var(--crimson); font-weight: 600; }
+.notice.ok::before, .notice.error::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 0 -18px; border-radius: 50%; vertical-align: 1px; background: var(--green); }
+.notice.error { color: var(--red-text); }
+.notice.error::before { background: var(--red); }
 
-/* The drafting sheet: the K1 map at 1280 px, scaled to the column. */
-.sheet { position: relative; margin-top: 12px; background: var(--sheet); border: 1px solid var(--rule); }
+/* The GSN map sits on the page surface and takes the full frame width (wider first): the 1280 px
+   drawing is scaled to the frame, not to the padded column, so its 12 px labels lose as little as possible. */
+.sheet { position: relative; margin: 16px calc(-1 * var(--pad)) 0; }
 .sheet.fit .canvas svg { display: block; width: 100%; height: auto; }
-.sheet.pan .canvas { overflow: auto; max-height: 78vh; }
+/* A large case keeps its natural size and scrolls; a fixed cap, since vh inside Jira's auto-height iframe follows the content. */
+.sheet.pan .canvas { overflow: auto; max-height: 760px; border-block: 1px solid var(--line); }
 .sheet.pan .canvas svg { display: block; }
-.zoom { display: flex; gap: 6px; align-items: center; justify-content: flex-end; padding: 6px 8px; border-bottom: 1px solid var(--rule); font-size: 13px; }
-.zoom .zoom-path { margin-right: auto; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.verdict .detail.also { margin-top: 2px; font-size: 14px; }
+.zoom { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding: 0 var(--pad) 12px; color: var(--muted); }
+.zoom .zoom-path { margin-right: auto; display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-/* Elements are buttons: pointer, hover ring, selected and focus states drawn on the shape itself. */
+/*
+ * The map's colours. render.ts writes the PALETTE hexes (#18212f ink, #5b6472 muted, #dcdcd5 rule,
+ * #c42a2f crimson, #fbeceb crimson tint, #ffffff card, #f8f8f5 paper) as presentation attributes so
+ * the downloaded SVG stands alone; here CSS outranks those attributes and maps each hex onto a token.
+ * Shapes and edges turn grey, text stays ink, identifiers turn muted, and only the weakest-link path,
+ * the cause, the defeater slash and the defeat pill keep red.
+ */
+.canvas svg [fill="#ffffff"]:not(text), .canvas svg [fill="#f8f8f5"] { fill: var(--surface); }
+.canvas svg > rect[fill="#f8f8f5"] { fill: transparent; }
+.canvas svg [fill="#fbeceb"]:not(text) { fill: var(--red-tint); }
+.canvas svg [stroke="#18212f"] { stroke: var(--shape); }
+.canvas svg [stroke="#dcdcd5"] { stroke: var(--line); }
+.canvas svg [stroke="#c42a2f"] { stroke: var(--red); }
+.canvas svg [fill="#c42a2f"]:not(text) { fill: var(--red); }
+.canvas svg marker path[fill="#18212f"] { fill: var(--shape); }
+.canvas svg text[fill="#18212f"] { fill: var(--ink); }
+.canvas svg text[fill="#5b6472"] { fill: var(--muted); }
+.canvas svg text[fill="#c42a2f"] { fill: var(--red-text); }
+/* Halos behind element text (the slash runs under it) take the colour of the shape they sit on. */
+.canvas svg text[stroke="#ffffff"] { stroke: var(--surface); }
+.canvas svg text[stroke="#fbeceb"] { stroke: var(--red-tint); }
+/* Element ids and issue keys are identifiers: neutral, the colour belongs to the outline. They get the
+   same halo as the element text so a defeater slash never runs through a key. */
+.canvas svg text[font-family^="ui-monospace"] { fill: var(--muted); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.canvas g.node.cause text[font-family^="ui-monospace"] { stroke: var(--red-tint); }
+/* An explicit undeveloped gap is not a break: its path is the one dark dashed line, never red. */
+.canvas svg polyline[stroke-dasharray] { stroke: var(--ink); }
+.canvas g.node.cause .shape { fill: var(--red-tint); }
+/* The status word under broken evidence reads as a word (REOPENED → reopened); the source stays as written. */
+.canvas g.node.solution > text.ext { text-transform: lowercase; font-weight: 600; }
+/* The defeat pill and its legend sample: a red outline and red words, not a filled red block. */
+.canvas svg .defeat-pill rect, .canvas svg #legend rect[fill="#c42a2f"] { fill: var(--surface); stroke: var(--red); stroke-width: 1px; }
+.canvas svg .defeat-pill text, .canvas svg #legend text[fill="#ffffff"] { fill: var(--red-text); font-weight: 600; }
+
+/* Elements are buttons: pointer, hover, selected and focus are drawn on the shape itself. */
 .canvas g.node { cursor: pointer; outline: none; }
-.canvas g.node .shape { transition: stroke-width 120ms ease-out; }
 @media (hover: hover) and (pointer: fine) {
-  .canvas g.node:hover .shape { stroke-width: 3px; }
+  .canvas g.node:hover .shape { stroke: var(--ink); stroke-width: 2.5px; }
+  .canvas g.node.on-path:hover .shape, .canvas g.node.s-defeated:hover .shape { stroke: var(--red); stroke-width: 3.5px; }
 }
-.canvas g.node:focus-visible .shape { stroke-width: 3.5px; stroke-dasharray: 5 3; }
-.canvas g.node.selected .shape { stroke-width: 4px; }
+.canvas g.node.selected .shape { stroke: var(--ink); stroke-width: 2.5px; }
+.canvas g.node.selected.on-path .shape, .canvas g.node.selected.s-defeated .shape { stroke: var(--red); stroke-width: 3.5px; }
+.canvas g.node:focus-visible .shape { stroke: var(--focus); stroke-width: 3px; }
 
-.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 92%); overflow: auto; padding: 14px 16px 18px; background: var(--sheet); border-left: 1px solid var(--ink); box-shadow: -8px 0 24px rgba(24, 33, 47, 0.12); animation: drawer-in 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes drawer-in { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .drawer { animation: none; } .canvas g.node .shape { transition: none; } }
+/* The inspector: the one surface that floats. Opens in place, no motion. */
+/* slop-ok: ghost-card — the drawer floats over grey edges and labels: the hairline keeps its edge on the dark theme, the low shadow lifts it off the drawing (build-spec: hairline, radius 8, soft shadow on the one floating surface). */
+.drawer { position: absolute; top: 8px; right: var(--pad); width: min(360px, calc(100% - 2 * var(--pad))); max-height: calc(100% - 16px); overflow: auto; padding: 16px; background: var(--overlay); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--ds-shadow-overlay, 0 8px 16px rgba(30, 31, 33, 0.12), 0 0 1px rgba(30, 31, 33, 0.2)); }
+.sheet.pan .drawer { top: 48px; max-height: calc(100% - 56px); }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.drawer h2 { margin: 0; font-size: 16px; }
-.drawer .claim { margin: 8px 0 4px; font-size: 15px; font-weight: 600; }
-.drawer .state-line { margin: 4px 0; }
-.drawer .reason { margin: 4px 0 10px; color: var(--graphite); }
-.drawer dl { margin: 0; display: grid; grid-template-columns: 1fr; }
-.drawer dt { margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--graphite); }
-.drawer dd { margin: 2px 0 0; }
-.kids { display: flex; flex-wrap: wrap; gap: 6px; }
-.kid { display: inline-flex; gap: 4px; align-items: center; padding: 2px 6px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); cursor: pointer; }
-.chain code { font-weight: 700; }
-.chain code.hot { color: var(--crimson); }
-.chain .arrow { color: var(--graphite); }
+.drawer h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.drawer h2 .chip { margin-right: 4px; }
+.drawer .claim { margin: 12px 0 0; }
+.drawer .state-line { margin: 8px 0 0; }
+.drawer .reason { margin: 4px 0 0; color: var(--muted); }
+.drawer dl { margin: 12px 0 0; padding-top: 4px; border-top: 1px solid var(--line); }
+.drawer dt { margin-top: 12px; color: var(--muted); font-size: 12px; line-height: 16px; }
+.drawer dd { margin: 4px 0 0; }
+.drawer .defeater + .defeater { margin-top: 4px; }
+.kids { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.kid { display: inline-flex; gap: 8px; align-items: center; padding: 2px 0; border: 0; background: none; cursor: pointer; }
 
-section.jql, section.attention, section.import, section.sample { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); }
-section h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-section h2 .muted { font-weight: 400; font-size: 14px; }
-.jql-row { display: flex; gap: 8px; align-items: center; }
-.jql-row input { flex: 1; min-width: 0; min-height: 34px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); font-size: 16px; }
+/* ---------- sections: plain on the surface, hairline between; a border only around a tool ---------- */
+section.jql, section.attention { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+section.tool { margin-top: 24px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 12px; }
+.section-head h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
 
-table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--rule); font-size: 13.5px; }
-th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
-th { font-size: 12.5px; color: var(--graphite); font-weight: 700; background: var(--paper); }
-tr:last-child td { border-bottom: 0; }
+.jql-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+/* slop-ok: input-under-16px — a read-only JQL chip on a desktop-only Jira project page (Jira mobile has no project pages); 12 px mono matches every other chip. Phones get 16 px below. */
+.jql-row input { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 28px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--chip); color: var(--ink); font: 12px/18px var(--mono); }
 
-.import-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.draft label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+/* Rows: hairlines only, a quiet header, no grey header band. */
+table.rows { width: 100%; border-collapse: collapse; }
+table.rows th { padding: 0 16px 8px 0; border-bottom: 1px solid var(--line); text-align: left; color: var(--muted); font-size: 12px; line-height: 16px; font-weight: 400; }
+table.rows td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.rows th:last-child, table.rows td:last-child { padding-right: 0; }
+.attention td:not(:last-child) { width: 1%; white-space: nowrap; }
+.attention > p { margin: 12px 0 0; }
+
+.import-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.draft label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; line-height: 16px; }
 .draft label.inline { display: inline; margin: 0; }
-/* slop-ok: input-under-16px — the gsn2x editor is a dense code field in a desktop-only Jira project page (no Jira mobile project pages); 14px mono keeps 60+ YAML columns visible. Phones get 16px below. */
-.draft textarea { width: 100%; min-height: 360px; padding: 10px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); font-size: 14px; line-height: 1.5; resize: vertical; tab-size: 2; }
-.save-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
-.save-row input { flex: 1; min-width: 160px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); font-size: 16px; }
-.lint-head { margin: 22px 0 8px; font-weight: 700; }
-.lint td.mono { white-space: nowrap; }
-.lint tr.err td:first-child { color: var(--crimson); font-weight: 700; }
-.lint tr.warn td:first-child { color: var(--graphite); font-weight: 700; }
-.hint { margin-top: 2px; color: var(--graphite); font-size: 13px; }
-.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.sample p { max-width: 100ch; }
+/* slop-ok: input-under-16px — the gsn2x editor is a code block in a desktop-only Jira project page (Jira mobile has no project pages); 12 px mono is the code size everywhere in Warrant and keeps 70+ YAML columns visible. Phones get 16 px below. */
+.draft textarea { display: block; width: 100%; min-height: 360px; padding: 8px 10px; border: 1px solid var(--field); border-radius: 6px; background: var(--surface); font: 12px/18px var(--mono); resize: vertical; tab-size: 2; }
+.save-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.save-row label { color: var(--muted); }
+/* slop-ok: input-under-16px — desktop-only Jira project page; 14 px matches the body text beside it. Phones get 16 px below. */
+.save-row input { flex: 1; min-width: 160px; height: 32px; padding: 0 8px; border: 1px solid var(--field); border-radius: 6px; background: var(--surface); font-size: 14px; }
+#save-note { margin: 8px 0 0; }
+.lint-head { margin: 20px 0 4px; font-weight: 600; }
+.lint-head.bad { color: var(--red-text); }
+.findings td.rule { width: 1%; white-space: nowrap; }
+.findings td.rule .dot { margin-right: 8px; }
+.findings td.line { width: 1%; white-space: nowrap; padding-top: 12px; }
+.findings td:nth-child(3) { width: 1%; white-space: nowrap; }
+.hint { margin-top: 2px; color: var(--muted); }
 
-@media (max-width: 700px) {
-  .draft textarea { font-size: 16px; }
-  /* On a phone the 1280-px sheet keeps a readable size and scrolls sideways instead of shrinking. */
-  .sheet.fit .canvas { overflow-x: auto; }
-  .sheet.fit .canvas svg { width: 960px; max-width: none; }
-}
+.sample p { margin: 0; max-width: 100ch; }
+.sample p + p { margin-top: 8px; }
+.sample .seeded { line-height: 26px; }
+.sample .ref { color: var(--muted); }
+.sample .pair { white-space: nowrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.confirm { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; margin-top: 12px; }
+.confirm .actions { margin-top: 8px; }
+.confirm > span:first-child { margin-top: 8px; }
+
 @media (max-width: 860px) {
-  .verdict { flex-direction: column; }
-  .import-grid { grid-template-columns: 1fr; }
-  .lint-head { margin-top: 0; }
-  .jql-row { flex-wrap: wrap; }
+  .verdict { flex-direction: column; gap: 12px; }
+  .verdict-actions { padding-left: 18px; }
+  .import-grid { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 700px) {
+  :root { --pad: 16px; }
+  .draft textarea, .save-row input, .jql-row input { font-size: 16px; }
+  /* On a phone the map keeps its 12 px labels and scrolls sideways, opening on the weakest link. */
+  .sheet.fit .canvas { overflow-x: auto; }
+  .sheet.fit .canvas svg { width: 1280px; max-width: none; }
 }
 
 /* ---------- issue panel ---------- */
-.panel { padding: 8px 2px 12px; max-width: 760px; }
-.panel .role { padding: 8px 0 10px; border-bottom: 1px solid var(--rule); }
-.panel .role.hot { border-left: 0; }
-.role-sentence { margin: 0; font-size: 15px; line-height: 1.4; }
-.role-sentence .lozenge { margin-right: 4px; }
-.role-path { margin: 4px 0 0; font-size: 15px; }
-.role-node { margin: 6px 0 0; }
-.role p.muted { margin: 4px 0 0; font-size: 13px; }
-.panel .facts { padding: 10px 0; border-bottom: 1px solid var(--rule); }
-.panel .facts h2 { margin: 0 0 4px; font-size: 13px; font-weight: 700; }
-.panel .facts p { margin: 4px 0; }
-.panel dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 0 0 8px; font-size: 13.5px; }
-.panel dt { color: var(--graphite); }
+.panel { max-width: 760px; padding: 4px 0 12px; }
+.panel .role { padding: 4px 0 16px 18px; }
+.panel .role + .role { padding-top: 16px; border-top: 1px solid var(--line); }
+.role-sentence { margin: 0; }
+.role-sentence strong { font-weight: 600; }
+.role-sentence > .dot { margin: 0 10px 0 -18px; }
+.role-path { margin: 8px 0 0; line-height: 26px; }
+.role-node { margin: 4px 0 0; }
+.role .reason { margin: 4px 0 0; color: var(--muted); }
+.role .reason .state-text.ok { color: var(--ink); }
+.role .defeaters { margin: 8px 0 0; color: var(--red-text); }
+.panel .facts { padding: 16px 0; border-top: 1px solid var(--line); }
+.panel .facts h2 { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.panel .facts > p { margin: 0; }
+.panel dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.panel dt { color: var(--muted); }
 .panel dd { margin: 0; }
-.panel .case-line { margin: 10px 0 8px; }
+.panel .stale-line { margin: 12px 0 0; }
+.panel .act { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 16px; }
+.panel .act .meta, .panel .facts > p.meta { margin: 0; }
+.panel .facts > p.meta { margin-top: 12px; }
+.panel .notice { margin: 0 0 12px; }
+.panel-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); }
+.case-line { margin: 0; }
+.case-line .link { font-size: 12px; }

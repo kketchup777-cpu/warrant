@@ -54,7 +54,7 @@ Warrant makes the argument itself the live object. It reads the evidence from Ji
   ```
   issue.property[warrant].state in ("UNSUPPORTED", "STALE", "DEFEATED")
   ```
-- **Issue panel.** On any bound issue: *"Undermines 3 claims up to G1: Sn4 → S2 → G3 → G1"* (or *"Supports …"*), a state lozenge, ASIL D independence, active defeaters, and **Mark reviewed baseline**, which records the current version as reviewed by you and requires Jira's Edit issues permission on that issue.
+- **Issue panel.** On any bound issue: *"Undermines 3 claims up to G1: Sn4 → S2 → G3 → G1"* (or *"Supports …"*), a status dot and the state word, ASIL D independence, active defeaters, and **Mark reviewed baseline**, which records the current version as reviewed by you and requires Jira's Edit issues permission on that issue.
 - **gsn2x import with a live linter.** Paste [gsn2x](https://github.com/jonasthewolf/gsn2x) YAML; it is linted as you type and can be saved only when it has 0 errors. Rules `GSN-E01` to `GSN-E06` (invalid parent/child relation, non-leaf Solution, context used as evidence, cycle, unanchored or undeveloped element, missing id or text), each with a concrete fix hint.
 
 ## The agent loop: `rovo:mcp` + `skill.md`
