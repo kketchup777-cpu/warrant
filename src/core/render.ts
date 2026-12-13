@@ -1,8 +1,9 @@
 /**
  * SVG renderer: standard GSN shapes in neutral ink, and one crimson accent reserved for the
- * weakest-link path, broken evidence and defeater marks. Pure string output, presentation
- * attributes only (no style attributes), so it renders under Forge's Custom UI content policy and
- * downloads as a self-contained file. Inside the app, src/ui/warrant.css maps every PALETTE hex onto
+ * weakest-link path, broken evidence and defeater marks. A broken element is marked by its outline
+ * alone: no tinted fill and no slash, the same as the in-app map (design review, Dec 13).
+ * Pure string output, presentation attributes only (no style attributes), so it renders under
+ * Forge's Custom UI content policy and downloads as a self-contained file. Inside the app, src/ui/warrant.css maps every PALETTE hex onto
  * the host's design tokens (CSS outranks presentation attributes), so the map follows Jira's theme;
  * the classes on each element group (node type, s-<state>, on-path, cause) exist for that stylesheet.
  * No label is smaller than 12 px.
@@ -18,10 +19,9 @@ export const PALETTE = {
   muted: '#5b6472',
   rule: '#dcdcd5',
   crimson: '#c42a2f',
-  crimsonTint: '#fbeceb',
 } as const;
 
-const { paper: PAPER, card: CARD, ink: INK, muted: MUTED, rule: RULE, crimson: CRIMSON, crimsonTint: CRIMSON_TINT } = PALETTE;
+const { paper: PAPER, card: CARD, ink: INK, muted: MUTED, rule: RULE, crimson: CRIMSON } = PALETTE;
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const MONO = "ui-monospace, Menlo, 'SF Mono', monospace";
 const W = 1280;
@@ -98,6 +98,8 @@ export function renderCase({ doc, result, issues, title }: RenderInput, opts: Re
   return { svg: out.join('\n'), layout, width, height };
 }
 
+// The headline's state word is sentence case like the in-app verdict (red only when broken); the
+// property value in the rollup note keeps its caps because it is what JQL matches.
 function bannerSvg(result: CaseResult, title: string, width: number, elements: number): string {
   const failing = result.rootState !== 'SUPPORTED';
   const [pre, post] = splitHeadline(result.verdict.headline, result.rootState);
@@ -105,7 +107,7 @@ function bannerSvg(result: CaseResult, title: string, width: number, elements: n
     `<g id="banner">`,
     `<text x="24" y="30" font-size="12" fill="${MUTED}">${esc(title)}</text>`,
     `<text x="${width - 24}" y="30" font-size="12" text-anchor="end" fill="${MUTED}">${esc(rollupNote(result, elements))}</text>`,
-    `<text x="24" y="66" font-size="26" font-weight="600" fill="${INK}">${esc(pre)}<tspan fill="${failing && result.rootState !== 'UNDEVELOPED' ? CRIMSON : INK}" font-weight="800">${esc(result.rootState)}</tspan>${esc(post)}</text>`,
+    `<text x="24" y="66" font-size="26" font-weight="600" fill="${INK}">${esc(pre)}<tspan fill="${failing && result.rootState !== 'UNDEVELOPED' ? CRIMSON : INK}" font-weight="600">${esc(result.rootState.toLowerCase())}</tspan>${esc(post)}</text>`,
     `<text x="24" y="94" font-size="14.5" fill="${INK}">${esc(result.verdict.detail)}</text>`,
     `<line x1="24" y1="110" x2="${width - 24}" y2="110" stroke="${RULE}" stroke-width="1"/>`,
     `</g>`,
@@ -158,7 +160,7 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
   const stroke = hot || defeated ? CRIMSON : INK;
   const sw = hot || defeated ? 2.4 : 1.25;
   const isCause = r.cause === p.id && r.rootState !== 'UNDEVELOPED';
-  const fill = isCause ? CRIMSON_TINT : CARD;
+  const fill = CARD;
   const x0 = p.x - p.w / 2;
   const y0 = p.y - p.h / 2;
   const font = DIM[p.type].font;
@@ -169,10 +171,6 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
 
   if (p.type === 'Goal') {
     g.push(`<rect class="shape" x="${f(x0)}" y="${f(y0)}" width="${f(p.w)}" height="${f(p.h)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
-    // Defeater slash: drawn under the text at low opacity, clipped to the claim box, so the claim stays legible.
-    if (defeated) {
-      g.push(`<line x1="${f(x0 + 4)}" y1="${f(y0 + p.h - 4)}" x2="${f(x0 + p.w - 4)}" y2="${f(y0 + 4)}" stroke="${CRIMSON}" stroke-width="5" stroke-linecap="round" opacity="0.32"/>`);
-    }
     g.push(idLabel(x0 + 8, y0 + 15));
     if (n.issue) g.push(`<text x="${f(x0 + p.w - 8)}" y="${f(y0 + 15)}" font-family="${MONO}" font-size="12" fill="${MUTED}" text-anchor="end"${squeeze(n.issue, 12, p.w / 2)}>${esc(n.issue)}</text>`);
     g.push(textBlock(p.lines, p.x, y0 + 19, font, font + 3, INK, fill));
@@ -186,14 +184,12 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
     g.push(
       `<path class="shape" d="M${f(x0 + k)},${f(y0)} L${f(x0 + p.w)},${f(y0)} L${f(x0 + p.w - k)},${f(y0 + p.h)} L${f(x0)},${f(y0 + p.h)} z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
     );
-    if (defeated) g.push(`<line x1="${f(x0 + 6)}" y1="${f(y0 + p.h - 4)}" x2="${f(x0 + p.w - 6)}" y2="${f(y0 + 4)}" stroke="${CRIMSON}" stroke-width="5" stroke-linecap="round" opacity="0.32"/>`);
     g.push(idLabel(x0 + k + 6, y0 + 14));
     g.push(textBlock(p.lines, p.x, y0 + 17, font, font + 3, INK, fill));
     if (defeated) g.push(defeatPill(p.x + 8, y0 + p.h + 6, res.defeatedBy));
   } else if (p.type === 'Solution') {
     const rad = p.w / 2;
     g.push(`<circle class="shape" cx="${f(p.x)}" cy="${f(p.y)}" r="${f(rad)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
-    if (defeated) g.push(`<line x1="${f(p.x - rad * 0.68)}" y1="${f(p.y + rad * 0.68)}" x2="${f(p.x + rad * 0.68)}" y2="${f(p.y - rad * 0.68)}" stroke="${CRIMSON}" stroke-width="5" stroke-linecap="round" opacity="0.32"/>`);
     // One centred block: id line (with the independence level), the text lines, the issue key line.
     const lines = p.lines;
     const lh = font + 2;
@@ -212,7 +208,7 @@ function nodeSvg(p: PlacedNode, doc: GsnDoc, r: CaseResult, onPath: Set<string>,
     );
     const word = statusWord(res, ev);
     if (word && !defeated) {
-      g.push(`<text class="ext" x="${f(p.x)}" y="${f(p.y + rad + 16)}" font-size="12" font-weight="700" fill="${CRIMSON}" text-anchor="middle">${esc(word)}</text>`);
+      g.push(`<text class="ext" x="${f(p.x)}" y="${f(p.y + rad + 16)}" font-size="12" font-weight="600" fill="${MUTED}" text-anchor="middle">${esc(word.toLowerCase())}</text>`);
     }
     if (defeated) g.push(defeatPill(p.x - pillWidth(res.defeatedBy) / 2, p.y + rad + 5, res.defeatedBy));
   } else {
@@ -246,10 +242,10 @@ export function pillWidth(keys: string[]): number {
   return Math.ceil(textWidth(pillText(keys), 12) * 1.06) + 18;
 }
 
-/** Crimson pill under a defeated element: "× defeated by AEB-31". */
+/** Outlined crimson pill under a defeated element: "× defeated by AEB-31". */
 function defeatPill(x: number, y: number, keys: string[]): string {
   const w = pillWidth(keys);
-  return `<g class="ext defeat-pill"><rect x="${f(x)}" y="${f(y)}" width="${w}" height="20" rx="10" fill="${CRIMSON}"/><text x="${f(x + w / 2)}" y="${f(y + 14.2)}" font-size="12" font-weight="700" fill="${CARD}" text-anchor="middle">${esc(pillText(keys))}</text></g>`;
+  return `<g class="ext defeat-pill"><rect x="${f(x)}" y="${f(y)}" width="${w}" height="20" rx="10" fill="${CARD}" stroke="${CRIMSON}" stroke-width="1"/><text x="${f(x + w / 2)}" y="${f(y + 14.2)}" font-size="12" font-weight="600" fill="${CRIMSON}" text-anchor="middle">${esc(pillText(keys))}</text></g>`;
 }
 
 function legend(y: number, width: number): string {
@@ -277,7 +273,7 @@ function legend(y: number, width: number): string {
   items.push(`<line x1="${x}" y1="${y - 1}" x2="${x + 22}" y2="${y - 1}" stroke="${CRIMSON}" stroke-width="2.6"/>`);
   x += 28;
   label('Weakest link');
-  items.push(`<rect x="${x}" y="${y - 8}" width="24" height="15" rx="7.5" fill="${CRIMSON}"/><text x="${x + 12}" y="${y + 3.5}" font-size="12" font-weight="700" fill="${CARD}" text-anchor="middle">×</text>`);
+  items.push(`<rect x="${x}" y="${y - 8}" width="24" height="15" rx="7.5" fill="${CARD}" stroke="${CRIMSON}" stroke-width="1"/><text x="${x + 12}" y="${y + 3.5}" font-size="12" font-weight="600" fill="${CRIMSON}" text-anchor="middle">×</text>`);
   x += 30;
   label('Defeated by an open bug');
   items.push(`<text x="${width - 24}" y="${y + 4}" font-size="12" fill="${MUTED}" text-anchor="end">Evidence-state overlay, not a safety verdict</text>`);

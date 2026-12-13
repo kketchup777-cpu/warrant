@@ -130,13 +130,16 @@ describe('layout and render', () => {
     assert.ok(r.svg.includes('9 of 9 evidence items supported'));
   });
 
-  test('defeated G4 gets a slash, a pill and a crimson outline', () => {
+  test('defeated G4 gets a pill and a crimson outline, with no slash and no tinted fill', () => {
     const { doc, result, issues } = aeb((k) => Object.assign(k['AEB-31'], { status: 'Reopened', statusCategory: 'indeterminate' }));
     const { svg } = renderCase({ doc, result, issues, title: AEB_TITLE }, { banner: true });
     const g4 = nodeGroup(svg, 'G4');
-    assert.match(g4, /<rect class="shape"[^>]*stroke="#c42a2f"/);
-    assert.ok(g4.includes('opacity="0.32"'));
+    assert.match(g4, /<rect class="shape"[^>]*fill="#ffffff" stroke="#c42a2f"/);
+    assert.ok(!svg.includes('opacity='), 'no low-opacity slash anywhere');
+    assert.ok(!svg.includes('#fbeceb'), 'no tinted fill anywhere');
+    assert.match(svg, /<g class="ext defeat-pill"><rect[^>]*fill="#ffffff" stroke="#c42a2f"/);
     assert.ok(svg.includes('× defeated by AEB-31'));
+    assert.match(svg, /G1 is <tspan[^>]*>unsupported<\/tspan>/, 'banner state word is sentence case');
     assert.ok(svg.includes('A plain link rollup says 9/9 evidence Done'));
   });
 
@@ -153,7 +156,8 @@ describe('layout and render', () => {
     const { svg } = renderCase({ doc, result, issues, title: AEB_TITLE });
     const hot = svg.match(new RegExp(`<polyline[^>]*stroke="${CRIMSON}" stroke-width="2.6"`, 'g')) ?? [];
     assert.equal(hot.length, 3, 'G1→G3, G3→S2, S2→Sn4');
-    assert.match(nodeGroup(svg, 'Sn4'), />REOPENED</);
+    assert.match(nodeGroup(svg, 'Sn4'), />reopened</);
+    assert.ok(!svg.includes('#fbeceb'), 'the cause is outlined, not tinted');
     assert.match(nodeGroup(svg, 'Sn5'), /stroke="#18212f"/);
   });
 
