@@ -117,7 +117,7 @@ function verdict(d) {
         { class: 'counts meta' },
         h('span', { class: 'num' }, `${r.evidenceSupported} of ${plural(r.evidenceTotal, 'evidence item')} supported`),
         ' · ',
-        h('span', { class: defeaters ? 'num bad' : 'num' }, plural(defeaters, 'open defeater')),
+        h('span', { class: 'num' }, plural(defeaters, 'open defeater')),
         ' · ',
         `${d.case.title} · ${d.case.elements} elements · computed live from Jira ${state.loadedAt ? when(state.loadedAt) : ''}`,
       ),

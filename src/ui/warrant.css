@@ -129,11 +129,12 @@ button.chip { border: 0; cursor: pointer; vertical-align: baseline; }
  * #c42a2f crimson, #fbeceb crimson tint, #ffffff card, #f8f8f5 paper) as presentation attributes so
  * the downloaded SVG stands alone; here CSS outranks those attributes and maps each hex onto a token.
  * Shapes and edges turn grey, text stays ink, identifiers turn muted, and only the weakest-link path,
- * the cause, the defeater slash and the defeat pill keep red.
+ * the cause's outline and the defeat pill keep red (no tinted fills, no slash in the app).
  */
 .canvas svg [fill="#ffffff"]:not(text), .canvas svg [fill="#f8f8f5"] { fill: var(--surface); }
 .canvas svg > rect[fill="#f8f8f5"] { fill: transparent; }
-.canvas svg [fill="#fbeceb"]:not(text) { fill: var(--red-tint); }
+/* No tinted fills on the map: a broken element is marked by its red outline alone (design review, Dec 13). */
+.canvas svg [fill="#fbeceb"]:not(text) { fill: var(--surface); }
 .canvas svg [stroke="#18212f"] { stroke: var(--shape); }
 .canvas svg [stroke="#dcdcd5"] { stroke: var(--line); }
 .canvas svg [stroke="#c42a2f"] { stroke: var(--red); }
@@ -144,16 +145,19 @@ button.chip { border: 0; cursor: pointer; vertical-align: baseline; }
 .canvas svg text[fill="#c42a2f"] { fill: var(--red-text); }
 /* Halos behind element text (the slash runs under it) take the colour of the shape they sit on. */
 .canvas svg text[stroke="#ffffff"] { stroke: var(--surface); }
-.canvas svg text[stroke="#fbeceb"] { stroke: var(--red-tint); }
+.canvas svg text[stroke="#fbeceb"] { stroke: var(--surface); }
 /* Element ids and issue keys are identifiers: neutral, the colour belongs to the outline. They get the
    same halo as the element text so a defeater slash never runs through a key. */
 .canvas svg text[font-family^="ui-monospace"] { fill: var(--muted); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-.canvas g.node.cause text[font-family^="ui-monospace"] { stroke: var(--red-tint); }
+.canvas g.node.cause text[font-family^="ui-monospace"] { stroke: var(--surface); }
 /* An explicit undeveloped gap is not a break: its path is the one dark dashed line, never red. */
 .canvas svg polyline[stroke-dasharray] { stroke: var(--ink); }
-.canvas g.node.cause .shape { fill: var(--red-tint); }
+.canvas g.node.cause .shape { fill: var(--surface); }
 /* The status word under broken evidence reads as a word (REOPENED → reopened); the source stays as written. */
-.canvas g.node.solution > text.ext { text-transform: lowercase; font-weight: 600; }
+.canvas g.node.solution > text.ext { text-transform: lowercase; font-weight: 600; fill: var(--muted); }
+/* The in-app map leaves out the defeater slash: the red outline and the "× defeated by" pill already say it,
+   and the slash ran through the claim text. The downloaded SVG (render.ts) still draws it. */
+.canvas g.node.s-defeated > line[opacity] { display: none; }
 /* The defeat pill and its legend sample: a red outline and red words, not a filled red block. */
 .canvas svg .defeat-pill rect, .canvas svg #legend rect[fill="#c42a2f"] { fill: var(--surface); stroke: var(--red); stroke-width: 1px; }
 .canvas svg .defeat-pill text, .canvas svg #legend text[fill="#ffffff"] { fill: var(--red-text); font-weight: 600; }
